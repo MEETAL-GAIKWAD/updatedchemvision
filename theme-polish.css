@@ -1,0 +1,148 @@
+/* Dark theme contrast and control states shared by the main ChemVision pages. */
+[data-theme="dark"] {
+  --action: #08785e;
+  --action-hover: #09664f;
+  --line: rgba(221, 243, 236, .16);
+}
+
+[data-theme="dark"] .nav a.active,
+[data-theme="dark"] .tbtn.play,
+[data-theme="dark"] .start-btn,
+[data-theme="dark"] .quiz-btn.primary,
+[data-theme="dark"] .search-btn,
+[data-theme="dark"] .mol-btn.primary,
+[data-theme="dark"] .btn.primary,
+[data-theme="dark"] .submit,
+[data-theme="dark"] .q-dot.current,
+[data-theme="dark"] .chip-btn.active,
+[data-theme="dark"] .mode-btn.revision-mode,
+[data-theme="dark"] .choice.selected .choice-label {
+  background: var(--action);
+  border-color: var(--action);
+  color: #fff;
+  box-shadow: none;
+}
+
+[data-theme="dark"] .nav a.active:hover,
+[data-theme="dark"] .tbtn.play:hover,
+[data-theme="dark"] .start-btn:hover,
+[data-theme="dark"] .quiz-btn.primary:hover,
+[data-theme="dark"] .search-btn:hover,
+[data-theme="dark"] .mol-btn.primary:hover,
+[data-theme="dark"] .btn.primary:hover {
+  background: var(--action-hover);
+  border-color: var(--action-hover);
+}
+
+[data-theme="dark"] .submit:hover { background: var(--action-hover); }
+
+[data-theme="dark"] .dropzone {
+  background: rgba(20, 43, 37, .82);
+  color: var(--ink-2);
+}
+[data-theme="dark"] .dropzone:hover,
+[data-theme="dark"] .dropzone.drag {
+  background: #1b3931;
+}
+[data-theme="dark"] .lab-card,
+[data-theme="dark"] .upload-card {
+  border-color: rgba(115, 211, 178, .2);
+}
+
+[data-theme="dark"] .btn:not(.primary),
+[data-theme="dark"] .modal-close,
+[data-theme="dark"] .choice,
+[data-theme="dark"] .alt,
+[data-theme="dark"] .act-btn,
+[data-theme="dark"] .chip-btn,
+[data-theme="dark"] .mode-btn,
+[data-theme="dark"] .q-dot,
+[data-theme="dark"] .tbtn:not(.play),
+[data-theme="dark"] .bookmark,
+[data-theme="dark"] .nav-btn,
+[data-theme="dark"] .theme-toggle {
+  background-color: var(--control, var(--panel));
+  color: var(--ink-2);
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .alt { color: var(--ink-2); }
+[data-theme="dark"] body.auth-page {
+  --bg: #0d1f1a;
+  --panel: #142b25;
+  --ink: #e8f5f1;
+  --ink-2: #c9e8e0;
+  --muted: #9cb5aa;
+  --accent: #00a87b;
+  --accent-2: #55d7b1;
+  --accent-soft: #10352b;
+  --line: rgba(255, 255, 255, .14);
+  color-scheme: dark;
+}
+[data-theme="dark"] body.auth-page .main { background: var(--bg); }
+.signup-theme-toggle {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  z-index: 5;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+}
+[data-theme="dark"] .signup-theme-toggle:hover { background: #203b33; color: #8be7c3; }
+[data-theme="dark"] body.auth-page .alt { background: var(--panel); color: var(--ink-2); }
+[data-theme="dark"] body.auth-page .field input { background: var(--panel); color: var(--ink); }
+[data-theme="dark"] body.auth-page .or { color: var(--muted); }
+
+[data-theme="dark"] .field input,
+[data-theme="dark"] .field textarea,
+[data-theme="dark"] .field input:disabled,
+[data-theme="dark"] .field textarea:disabled,
+[data-theme="dark"] .search-wrap input,
+[data-theme="dark"] .setup-field select {
+  background: var(--control, var(--panel));
+  color: var(--ink);
+}
+
+[data-theme="dark"] .modal {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .act-btn.knows { border-color: #35c596; color: #71e2b9; }
+[data-theme="dark"] .act-btn.knows:hover { background: #08785e; color: #fff; }
+[data-theme="dark"] .act-btn.learning { border-color: #49c9ad; color: #72ddc3; }
+[data-theme="dark"] .act-btn.learning:hover { background: #08785e; color: #fff; }
+[data-theme="dark"] .act-btn.revision { border-color: #d99b55; color: #f0bc78; }
+[data-theme="dark"] .act-btn.revision:hover { background: #71501e; color: #fff; }
+
+[data-theme="dark"] .section-label { color: #9ab7ad; }
+[data-theme="dark"] .exit:hover { background: rgba(230, 248, 242, .08); }
+[data-theme="dark"] .theme-toggle:hover,
+[data-theme="dark"] .tbtn:not(.play):hover,
+[data-theme="dark"] .bookmark:hover,
+[data-theme="dark"] .nav-btn:hover:not(:disabled),
+[data-theme="dark"] .chip-btn:hover,
+[data-theme="dark"] .mode-btn:hover {
+  background: #203b33;
+  color: #8be7c3;
+  border-color: #347e67;
+}
+
+[data-theme="dark"] :focus-visible {
+  outline-color: #65dfb5;
+  box-shadow: 0 0 0 3px rgba(101, 223, 181, .22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="dark"] *, [data-theme="dark"] *::before, [data-theme="dark"] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

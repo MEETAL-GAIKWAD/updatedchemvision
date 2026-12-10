@@ -1,0 +1,148 @@
+{
+  "dataset": "opendatalab/SA-RxnDiagram-15k",
+  "split": "test",
+  "archive": "test_set.zip",
+  "hub_dataset_rows": 400,
+  "huggingface_features": {
+    "id": {
+      "dtype": "int64",
+      "_type": "Value"
+    },
+    "class": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "confidence": {
+      "dtype": "float64",
+      "_type": "Value"
+    },
+    "bbox": {
+      "feature": {
+        "dtype": "float64",
+        "_type": "Value"
+      },
+      "_type": "List"
+    },
+    "original_id": {
+      "dtype": "int64",
+      "_type": "Value"
+    },
+    "width": {
+      "dtype": "float64",
+      "_type": "Value"
+    },
+    "height": {
+      "dtype": "float64",
+      "_type": "Value"
+    },
+    "file_name": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "bboxes": {
+      "feature": {
+        "id": {
+          "dtype": "int64",
+          "_type": "Value"
+        },
+        "bbox": {
+          "feature": {
+            "dtype": "float64",
+            "_type": "Value"
+          },
+          "_type": "List"
+        },
+        "attribute": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "category": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "category_id": {
+          "dtype": "int64",
+          "_type": "Value"
+        },
+        "region_id": {
+          "feature": {
+            "dtype": "string",
+            "_type": "Value"
+          },
+          "_type": "List"
+        },
+        "text": {
+          "dtype": "string",
+          "_type": "Value"
+        }
+      },
+      "_type": "List"
+    }
+  },
+  "manifest_images": 400,
+  "audited_images": 400,
+  "decoded_images": 400,
+  "boxes_in_audited_images": 8156,
+  "manifest_root_fields": [
+    "categories",
+    "images",
+    "info",
+    "licenses",
+    "roles"
+  ],
+  "top_level_annotation_count": 0,
+  "roles_count": 0,
+  "image_fields": [
+    "bbox",
+    "bboxes",
+    "class",
+    "confidence",
+    "file_name",
+    "height",
+    "id",
+    "original_id",
+    "reactions",
+    "width"
+  ],
+  "box_fields": [
+    "attribute",
+    "bbox",
+    "category",
+    "category_id",
+    "id",
+    "order",
+    "region_id",
+    "text"
+  ],
+  "category_ids": {
+    "1": "structure",
+    "2": "text",
+    "3": "identifier",
+    "4": "supplement"
+  },
+  "category_counts": {
+    "text": 3890,
+    "structure": 4266
+  },
+  "attribute_counts": {
+    "P-condition": 397,
+    "P-product": 2348,
+    "P-reactant": 1521,
+    "T-condition": 3011,
+    "T-product": 388,
+    "T-reactant": 491
+  },
+  "images_with_inconsistent_figure_extent_metadata": 0,
+  "boxes_clipped_to_image_bounds": 112,
+  "boxes_discarded_after_clipping": 0,
+  "issues": [],
+  "dataset_license_card": "CC BY-NC 4.0",
+  "annotation_json_license": [
+    {
+      "name": "Creative Commons Attribution 4.0 International License",
+      "id": 1,
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "license_conflict": "Hub card says CC BY-NC 4.0; annotation JSON says CC BY 4.0."
+}

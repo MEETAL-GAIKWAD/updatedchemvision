@@ -1,0 +1,244 @@
+{
+  "dataset": "opendatalab/SA-RxnDiagram-15k",
+  "dataset_split_counts": {
+    "train": 15000,
+    "test": 400,
+    "total_images": 15400,
+    "train_boxes": 157312,
+    "test_boxes": 8156
+  },
+  "usable_decoded_images": {
+    "train": 15000,
+    "test": 400
+  },
+  "raw_manifest_structure": {
+    "root_fields": [
+      "categories",
+      "images",
+      "info",
+      "licenses",
+      "roles"
+    ],
+    "top_level_annotations": 0,
+    "roles_count": 0,
+    "image_fields": [
+      "id",
+      "class",
+      "confidence",
+      "bbox",
+      "original_id",
+      "width",
+      "height",
+      "file_name",
+      "bboxes",
+      "reactions"
+    ],
+    "box_fields": [
+      "id",
+      "bbox",
+      "category_id",
+      "category",
+      "attribute",
+      "region_id",
+      "text",
+      "order (where present)"
+    ],
+    "reaction_fields": [
+      "reactants",
+      "products",
+      "conditions"
+    ],
+    "reaction_records": 48255,
+    "huggingface_features": {
+      "id": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "class": {
+        "dtype": "string",
+        "_type": "Value"
+      },
+      "confidence": {
+        "dtype": "float64",
+        "_type": "Value"
+      },
+      "bbox": {
+        "feature": {
+          "dtype": "float64",
+          "_type": "Value"
+        },
+        "_type": "List"
+      },
+      "original_id": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "width": {
+        "dtype": "float64",
+        "_type": "Value"
+      },
+      "height": {
+        "dtype": "float64",
+        "_type": "Value"
+      },
+      "file_name": {
+        "dtype": "string",
+        "_type": "Value"
+      },
+      "bboxes": {
+        "feature": {
+          "id": {
+            "dtype": "int64",
+            "_type": "Value"
+          },
+          "bbox": {
+            "feature": {
+              "dtype": "float64",
+              "_type": "Value"
+            },
+            "_type": "List"
+          },
+          "attribute": {
+            "dtype": "string",
+            "_type": "Value"
+          },
+          "category": {
+            "dtype": "string",
+            "_type": "Value"
+          },
+          "category_id": {
+            "dtype": "int64",
+            "_type": "Value"
+          },
+          "region_id": {
+            "feature": {
+              "dtype": "string",
+              "_type": "Value"
+            },
+            "_type": "List"
+          },
+          "text": {
+            "dtype": "string",
+            "_type": "Value"
+          }
+        },
+        "_type": "List"
+      }
+    }
+  },
+  "categories_used": {
+    "structure": 92417,
+    "text": 73051,
+    "identifier": 0,
+    "supplement": 0,
+    "fine_attributes_used_as_model_classes": false,
+    "training_attribute_counts": {
+      "P-condition": 6230,
+      "P-product": 30808,
+      "P-reactant": 31779,
+      "T-condition": 56377,
+      "T-product": 3804,
+      "T-reactant": 6433,
+      "unknown": 21881
+    },
+    "reason": "Missing attributes and no identifier/supplement boxes; broad category IDs 1 and 2 are consistent."
+  },
+  "preprocessing": {
+    "image_decode": "PIL RGB, all images checked successfully",
+    "box_format_source": "xywh converted to clipped xyxy pixel coordinates",
+    "clipped_boxes": 140,
+    "discarded_boxes": 0,
+    "model_resize": "Faster R-CNN min size 640, max size 1024"
+  },
+  "new_detector": {
+    "architecture": "Faster R-CNN MobileNetV3-Large FPN, min size 640/max size 1024",
+    "train_images": 128,
+    "validation_images": 32,
+    "epochs": 5,
+    "best_epoch": 5,
+    "best_validation_micro_f1": 0.7071999999999999,
+    "test_metrics": {
+      "images_evaluated": 400,
+      "score_threshold": 0.5,
+      "iou_threshold": 0.5,
+      "micro_precision": 0.7565578411020948,
+      "micro_recall": 0.4915399705738107,
+      "micro_f1": 0.5959123002601263,
+      "per_category": {
+        "structure": {
+          "tp": 2835,
+          "fp": 734,
+          "fn": 1431
+        },
+        "text": {
+          "tp": 1174,
+          "fp": 556,
+          "fn": 2716
+        }
+      },
+      "classification_report": {
+        "structure": {
+          "tp": 2835,
+          "fp": 734,
+          "fn": 1431,
+          "precision": 0.7943401513028859,
+          "recall": 0.6645569620253164,
+          "f1": 0.7236758136566689
+        },
+        "text": {
+          "tp": 1174,
+          "fp": 556,
+          "fn": 2716,
+          "precision": 0.6786127167630058,
+          "recall": 0.3017994858611825,
+          "f1": 0.4177935943060498
+        }
+      },
+      "detection_error_matrix": {
+        "structure": {
+          "TP": 2835,
+          "FP": 734,
+          "FN": 1431
+        },
+        "text": {
+          "TP": 1174,
+          "FP": 556,
+          "FN": 2716
+        }
+      }
+    },
+    "checkpoint": "backend/models/sa_rxndiagram_detector/best_model.pth"
+  },
+  "existing_reaction_classifier_baseline": {
+    "task": "32-class reaction classification",
+    "test_images": 54,
+    "accuracy": 0.0185,
+    "top3_accuracy": 0.0741,
+    "macro_f1": 0.0085,
+    "balanced_accuracy": 0.0213,
+    "class_map_coverage": 0.3404,
+    "comparison": "Different task and metric from diagram detection; no classifier improvement is claimed.",
+    "macro_precision": 0.0053,
+    "macro_recall": 0.0213
+  },
+  "license_metadata_conflict": {
+    "hub_card": "CC BY-NC 4.0",
+    "annotation_json": [
+      {
+        "name": "Creative Commons Attribution 4.0 International License",
+        "id": 1,
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    ],
+    "resolution": "Unresolved; detector remains separate from backend integration."
+  },
+  "saved_outputs": [
+    "backend/models/sa_rxndiagram_detector/best_model.pth",
+    "backend/models/sa_rxndiagram_detector/last_checkpoint.pth",
+    "backend/models/sa_rxndiagram_detector/training_history.json",
+    "backend/models/sa_rxndiagram_detector/test_metrics.json",
+    "backend/models/sa_rxndiagram_detector/test_classification_report.json",
+    "backend/models/sa_rxndiagram_detector/test_detection_error_matrix.json"
+  ],
+  "retrain_command": "backend\\.venv\\Scripts\\python.exe ml\\sa_rxndiagram.py train --device auto --epochs 15"
+}

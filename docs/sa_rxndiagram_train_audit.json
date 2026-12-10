@@ -1,0 +1,42 @@
+{
+  "dataset": "opendatalab/SA-RxnDiagram-15k",
+  "split": "train",
+  "archive": "train_set.zip",
+  "hub_dataset_rows": 15000,
+  "manifest_images": 15000,
+  "audited_images": 15000,
+  "decoded_images": 15000,
+  "boxes_in_audited_images": 157312,
+  "category_ids": {
+    "1": "structure",
+    "2": "text",
+    "3": "identifier",
+    "4": "supplement"
+  },
+  "category_counts": {
+    "structure": 88151,
+    "text": 69161
+  },
+  "attribute_counts": {
+    "P-condition": 6230,
+    "P-product": 30808,
+    "P-reactant": 31779,
+    "T-condition": 56377,
+    "T-product": 3804,
+    "T-reactant": 6433,
+    "unknown": 21881
+  },
+  "images_with_inconsistent_figure_extent_metadata": 0,
+  "boxes_clipped_to_image_bounds": 28,
+  "boxes_discarded_after_clipping": 0,
+  "issues": [],
+  "dataset_license_card": "CC BY-NC 4.0",
+  "annotation_json_license": [
+    {
+      "name": "Creative Commons Attribution 4.0 International License",
+      "id": 1,
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "license_conflict": "Hub card says CC BY-NC 4.0; annotation JSON says CC BY 4.0."
+}
