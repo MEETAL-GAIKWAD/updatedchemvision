@@ -9,17 +9,19 @@ from app.core.config import get_settings
 from app.core.security import get_current_user
 from app.database import get_db
 from app.models import Reaction, User
-from app.schemas import ReactionRead
-from app.services.reaction_processor import process_reaction_image, save_upload
+from app.schemas import ReactionRead, ReactionReanalyzeRequest
+from app.services.hybrid_resolver import resolve_reaction_from_input
+from app.services.reaction_processor import _reaction_db_fields, process_reaction_image, save_upload
 
 
 router = APIRouter(prefix="/api/reactions", tags=["reactions"])
 
 
 def _reaction_read(reaction: Reaction) -> ReactionRead:
-    """Expose only the authenticated image route, never a public file URL."""
+    """Expose only the authenticated image route when an image was uploaded."""
     result = ReactionRead.model_validate(reaction)
-    return result.model_copy(update={"image_path": f"/api/reactions/{reaction.id}/image"})
+    img_url = f"/api/reactions/{reaction.id}/image" if reaction.image_path else None
+    return result.model_copy(update={"image_path": img_url})
 
 
 @router.get("", response_model=list[ReactionRead])
@@ -41,11 +43,12 @@ def upload_reaction(
     saved_path, saved_name = save_upload(file)
     try:
         data = process_reaction_image(saved_path, file.filename)
+        db_fields = _reaction_db_fields(data)
         reaction = Reaction(
             user_id=current_user.id,
             original_filename=file.filename,
             image_path=f"/uploads/{saved_name}",
-            **data,
+            **db_fields,
         )
         db.add(reaction)
         db.commit()
@@ -55,6 +58,38 @@ def upload_reaction(
         db.rollback()
         saved_path.unlink(missing_ok=True)
         raise
+
+
+@router.post("/{reaction_id}/reanalyze", response_model=ReactionRead)
+def reanalyze_reaction(
+    reaction_id: int,
+    payload: ReactionReanalyzeRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Re-resolve an existing reaction after the user edits extracted OCR text."""
+    reaction = db.get(Reaction, reaction_id)
+    if reaction is None or reaction.user_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reaction not found.")
+
+    corrected_text = payload.equation.strip()
+    resolved = resolve_reaction_from_input(equation_text=corrected_text)
+    if resolved.get("prediction_source") != "UNSUPPORTED_INPUT":
+        resolved["prediction_source"] = "USER_CORRECTED_INPUT"
+        resolved["requires_verification"] = False
+        viz = resolved.get("visualization_data")
+        if isinstance(viz, dict):
+            meta = viz.setdefault("metadata", {})
+            if isinstance(meta, dict):
+                meta["prediction_source"] = "USER_CORRECTED_INPUT"
+    fields = _reaction_db_fields(resolved)
+    for key, val in fields.items():
+        setattr(reaction, key, val)
+    reaction.extracted_text = corrected_text
+    db.add(reaction)
+    db.commit()
+    db.refresh(reaction)
+    return _reaction_read(reaction)
 
 
 @router.get("/{reaction_id}", response_model=ReactionRead)

@@ -1,0 +1,37 @@
+# ChemVision AI — Render Blueprint (Full-Stack: Frontend + FastAPI + RDKit + PostgreSQL)
+# Deploy directly from GitHub: https://render.com/deploy?repo=https://github.com/MEETAL-GAIKWAD/updatedchemvision
+services:
+  - type: web
+    name: chemvision-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: chemvision-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: UPLOAD_DIR
+        value: /tmp/chemvision_uploads
+      - key: EASYOCR_MODEL_DIR
+        value: /tmp/chemvision_easyocr
+      - key: EASYOCR_DOWNLOAD_ENABLED
+        value: "true"
+    # Optional: Upgrade to `plan: starter` and uncomment below for persistent disk storage across deploys:
+    # disk:
+    #   name: chemvision-uploads
+    #   mountPath: /data
+    #   sizeGB: 5
+
+databases:
+  - name: chemvision-db
+    databaseName: chemvision
+    user: chemvision
+    plan: free

@@ -176,7 +176,7 @@ a{color:inherit;text-decoration:none}button{font-family:inherit}
   .left-panel{max-height:400px}
 }
 </style>
-<link rel="stylesheet" href="theme-polish.css">
+<link rel="stylesheet" href="theme-polish.css?v=20261210c">
 </head>
 <body>
 <div class="shell">
@@ -234,11 +234,19 @@ a{color:inherit;text-decoration:none}button{font-family:inherit}
         <div class="mol-info hidden" id="molInfo">
           <div class="mol-name" id="molName">—</div>
           <div class="mol-formula" id="molFormula">—</div>
+          <div id="mol2DWrap" style="display:none;margin:10px 0 12px;background:#ffffff;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center">
+            <div id="mol2DSvg" style="display:grid;place-items:center;max-height:140px;overflow:hidden"></div>
+            <div style="font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#5d7580;text-transform:uppercase;margin-top:2px">2D Skeletal Structure (RDKit)</div>
+          </div>
           <div class="info-grid">
             <div class="info-cell"><div class="k">Mol. Weight</div><div class="v" id="molMW">—</div></div>
             <div class="info-cell"><div class="k">Atoms</div><div class="v" id="molAtoms">—</div></div>
             <div class="info-cell"><div class="k">Bonds</div><div class="v" id="molBonds">—</div></div>
             <div class="info-cell"><div class="k">Source</div><div class="v" id="molSource">—</div></div>
+            <div class="info-cell"><div class="k">Exact Mass</div><div class="v" id="molExactMass">—</div></div>
+            <div class="info-cell"><div class="k">Rings</div><div class="v" id="molRings">—</div></div>
+            <div class="info-cell"><div class="k">HBD / HBA</div><div class="v" id="molHBond">—</div></div>
+            <div class="info-cell"><div class="k">Rot. Bonds</div><div class="v" id="molRotBonds">—</div></div>
           </div>
           <div class="smiles-box">
             <div class="k">SMILES</div>
@@ -273,12 +281,14 @@ a{color:inherit;text-decoration:none}button{font-family:inherit}
             <button class="vp-btn" id="vpReset" title="Reset camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9A9.7 9.7 0 003.3 5.7L3 8"/><path d="M3 3v5h5"/></svg></button>
             <button class="vp-btn" id="vpFit" title="Fit to view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 00-2 2v4M15 3h4a2 2 0 012 2v4M9 21H5a2 2 0 01-2-2v-4M15 21h4a2 2 0 002-2v-4"/></svg></button>
             <button class="vp-btn label-toggle" id="vpLabels" type="button" aria-pressed="true" title="Toggle atom labels">Labels on</button>
+            <button class="vp-btn label-toggle" id="vpStyle" type="button" title="Switch molecular style">Ball &amp; Stick</button>
+            <button class="vp-btn label-toggle" id="vpSnapshot" type="button" title="Download 3D PNG snapshot">PNG</button>
             <button class="vp-btn" id="vpFull" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 011-1h4M20 9V5a1 1 0 00-1-1h-4M4 15v4a1 1 0 001 1h4M20 15v4a1 1 0 01-1 1h-4"/></svg></button>
           </div>
         </div>
 
         <div class="canvas-wrap" id="canvasWrap">
-          <span class="mode-pill">BALL &amp; STICK</span>
+          <span class="mode-pill" id="vpModePill">BALL &amp; STICK</span>
           <canvas id="molCanvas"></canvas>
 
           <div class="mol-legend" id="molLegend" style="display:none">
@@ -307,8 +317,9 @@ a{color:inherit;text-decoration:none}button{font-family:inherit}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/api.js"></script>
-<script src="js/theme.js"></script>
-<script src="js/studio-page.js"></script>
+<script src="js/three-studio.js?v=20261210c"></script>
+<script src="js/api.js?v=20261210c"></script>
+<script src="js/theme.js?v=20261210c"></script>
+<script src="js/studio-page.js?v=20261210c"></script>
 </body>
 </html>

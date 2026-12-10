@@ -183,7 +183,7 @@ button{font-family:inherit}
 /* theme toggle */
 .theme-toggle{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;color:var(--muted);transition:all .14s;flex-shrink:0}
 .theme-toggle:hover{background:var(--accent-soft);border-color:rgba(0,163,122,.3);color:var(--accent)}</style>
-<link rel="stylesheet" href="theme-polish.css">
+<link rel="stylesheet" href="theme-polish.css?v=20261210c">
 </head>
 <body>
 
@@ -219,13 +219,15 @@ button{font-family:inherit}
         <h1>Profile</h1>
         <p>Your chemistry learning space</p>
       </div>
-      <div class="identity">
-        <div class="who"><b id="topName">Dr. Maya Chen</b><span id="topField">Organic Chemistry</span></div>
-        <div class="avatar" id="topAvatar">MC</div>
+      <div class="topbar-right">
+        <div class="identity">
+          <div class="who"><b id="topName">Loading…</b><span id="topField">Chemistry</span></div>
+          <div class="avatar" id="topAvatar">CV</div>
+        </div>
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
       </div>
-      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
-        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-      </button>
     </header>
 
     <div class="content">
@@ -233,15 +235,15 @@ button{font-family:inherit}
       <!-- hero -->
       <div class="hero-card">
         <div class="avatar-lg" id="heroAvatar">
-          MC
-          <span class="cam-badge" id="camBadge" title="Change photo">
+          CV
+          <span class="cam-badge" id="camBadge" title="Edit profile">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 015.5 7h1.8l1-1.6A1.5 1.5 0 019.6 4.6h4.8a1.5 1.5 0 011.3.8L16.7 7h1.8A1.5 1.5 0 0120 8.5v9A1.5 1.5 0 0118.5 19h-13A1.5 1.5 0 014 17.5v-9z"/><circle cx="12" cy="12.5" r="3.4"/></svg>
           </span>
         </div>
         <div class="hero-text">
           <span class="badge-pill" id="heroBadge">CHEMISTRY EXPLORER</span>
-          <h2 id="heroName">Dr. Maya Chen</h2>
-          <p id="heroSub">Organic Chemistry Â· Westbridge University</p>
+          <h2 id="heroName">Loading…</h2>
+          <p id="heroSub">Chemistry · Loading workspace</p>
         </div>
         <button class="btn" id="openEdit">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
@@ -258,75 +260,75 @@ button{font-family:inherit}
           <div class="frow">
             <div class="field">
               <label for="vFullName">Full name</label>
-              <input id="vFullName" type="text" value="Dr. Maya Chen" disabled>
+              <input id="vFullName" type="text" value="Loading…" disabled>
             </div>
             <div class="field">
               <label for="vEmail">Email address</label>
-              <input id="vEmail" type="email" value="maya.chen@example.com" disabled>
+              <input id="vEmail" type="email" value="" disabled>
             </div>
           </div>
           <div class="frow">
             <div class="field">
               <label for="vField">Field of study</label>
-              <input id="vField" type="text" value="Organic Chemistry" disabled>
+              <input id="vField" type="text" value="" disabled>
             </div>
             <div class="field">
               <label for="vInstitution">Institution</label>
-              <input id="vInstitution" type="text" value="Westbridge University" disabled>
+              <input id="vInstitution" type="text" value="" disabled>
             </div>
           </div>
           <div class="field">
             <label for="vFocus">Learning focus</label>
-            <textarea id="vFocus" disabled>Reaction mechanisms, stereochemistry, and sustainable synthesis pathways.</textarea>
+            <textarea id="vFocus" disabled></textarea>
           </div>
         </div>
 
         <div class="stat-col">
           <div class="stat-card">
             <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6.2L5.2 18A2 2 0 007 21h10a2 2 0 001.8-3L14 9.2V3"/></svg></div>
-            <div><b>24</b><span>Reactions explored</span></div>
+            <div><b>0</b><span>Reactions explored</span></div>
           </div>
           <div class="stat-card">
             <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a1 1 0 011 1V21l-7-4-7 4V4.5a1 1 0 011-1z"/></svg></div>
-            <div><b>12</b><span>Saved reactions</span></div>
+            <div><b>0</b><span>Saved molecules</span></div>
           </div>
           <div class="stat-card">
             <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <div><b>8.4 h</b><span>Study time</span></div>
+            <div><b>—</b><span>Flashcard reviews</span></div>
           </div>
           <div class="stat-card">
             <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.5"/><path d="M8.5 12.2L7 21l5-2.6 5 2.6-1.5-8.8"/></svg></div>
-            <div><b>7 day</b><span>Learning streak</span></div>
+            <div><b>—</b><span>Learning streak</span></div>
           </div>
         </div>
       </div>
 
-    </div>
-  </div>
-</div>
+      <!-- ── Learning Progress ── -->
+      <div style="margin-top:22px">
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 28px;box-shadow:0 10px 30px -22px rgba(6,33,44,.25)">
+          <div style="font-size:11.5px;font-weight:700;letter-spacing:.12em;color:var(--accent);margin-bottom:8px">LEARNING PROGRESS</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:18px">
+            <div style="background:var(--bg);border-radius:10px;padding:14px 16px">
+              <div style="font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Quiz Performance</div>
+              <div id="quizStats" style="font-size:14px;font-weight:600;color:var(--ink-2)">Loading…</div>
+            </div>
+            <div style="background:var(--bg);border-radius:10px;padding:14px 16px">
+              <div style="font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Flashcard Progress</div>
+              <div id="flashcardStats" style="font-size:14px;font-weight:600;color:var(--ink-2)">Loading…</div>
+            </div>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px">Recent Activity</div>
+          <div id="recentActivity" style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:13.5px;color:var(--muted);padding:8px">No recent activity yet.</div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+            <a href="quiz.html" style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;background:var(--accent-soft);border:1px solid rgba(0,163,122,.2);border-radius:8px;font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none">Take a Quiz</a>
+            <a href="flashcards.html" style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;background:var(--accent-soft);border:1px solid rgba(0,163,122,.2);border-radius:8px;font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none">Review Flashcards</a>
+            <a href="studio.html" style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;background:var(--accent-soft);border:1px solid rgba(0,163,122,.2);border-radius:8px;font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none">Open Studio</a>
+          </div>
+        </div>
+      </div>
 
-<!-- ── Learning Progress ── -->
-<div style="padding:0 40px 28px;max-width:1560px">
-  <div style="background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 28px;box-shadow:0 10px 30px -22px rgba(6,33,44,.25)">
-    <div style="font-size:11.5px;font-weight:700;letter-spacing:.12em;color:var(--accent);margin-bottom:8px">LEARNING PROGRESS</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px">
-      <div style="background:var(--bg);border-radius:10px;padding:14px 16px">
-        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Quiz Performance</div>
-        <div id="quizStats" style="font-size:14px;font-weight:600;color:var(--ink-2)">Loading...</div>
-      </div>
-      <div style="background:var(--bg);border-radius:10px;padding:14px 16px">
-        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Flashcard Progress</div>
-        <div id="flashcardStats" style="font-size:14px;font-weight:600;color:var(--ink-2)">Loading...</div>
-      </div>
-    </div>
-    <div style="font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px">Recent Activity</div>
-    <div id="recentActivity" style="display:flex;flex-direction:column;gap:8px">
-      <div style="font-size:13.5px;color:var(--muted);padding:8px">No recent activity yet.</div>
-    </div>
-    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
-      <a href="quiz.html" style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;background:var(--accent-soft);border:1px solid rgba(0,163,122,.2);border-radius:8px;font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none">Take a Quiz</a>
-      <a href="flashcards.html" style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;background:var(--accent-soft);border:1px solid rgba(0,163,122,.2);border-radius:8px;font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none">Review Flashcards</a>
-      <a href="studio.html" style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;background:var(--accent-soft);border:1px solid rgba(0,163,122,.2);border-radius:8px;font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none">Open Studio</a>
     </div>
   </div>
 </div>
@@ -465,8 +467,8 @@ button{font-family:inherit}
   renderView();
 })();
 </script>
-<script src="js/theme.js"></script>
-<script src="js/api.js"></script>
-<script src="js/profile-page.js"></script>
+<script src="js/theme.js?v=20261210c"></script>
+<script src="js/api.js?v=20261210c"></script>
+<script src="js/profile-page.js?v=20261210c"></script>
 </body>
 </html>

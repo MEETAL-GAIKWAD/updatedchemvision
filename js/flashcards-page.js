@@ -6,6 +6,7 @@
 
   // ── state ────────────────────────────────────────────────────────────────
   let allCards = [];
+  let knownTopics = [];
   let filtered = [];
   let currentIdx = 0;
   let isFlipped = false;
@@ -57,10 +58,11 @@
   }
 
   function buildTopicFilters() {
-    const topics = [...new Set(allCards.map((c) => c.topic))].sort();
+    const found = allCards.map((c) => c.topic).filter(Boolean);
+    knownTopics = [...new Set([...knownTopics, ...found])].sort();
     const container = $("topicFilters");
     container.innerHTML = `<button class="chip-btn ${activeTopic === "" ? "active" : ""}" data-topic="">All Topics</button>`;
-    topics.forEach((t) => {
+    knownTopics.forEach((t) => {
       const btn = document.createElement("button");
       btn.className = "chip-btn" + (activeTopic === t ? " active" : "");
       btn.dataset.topic = t;
@@ -197,13 +199,15 @@
       card.progress = progress;
       updateStats();
       renderList();
-      // auto-advance
+      // auto-advance or indicate completion
       if (currentIdx < filtered.length - 1) {
         currentIdx++;
         showCard(currentIdx);
+      } else {
+        $("cardCounter").textContent = `${currentIdx + 1} / ${filtered.length} · Saved`;
       }
     } catch (err) {
-      console.error("Review failed:", err.message);
+      $("cardCounter").textContent = "Save failed: " + err.message;
     }
   }
 
@@ -215,11 +219,9 @@
   $("modeBtn").addEventListener("click", () => {
     revisionMode = !revisionMode;
     $("modeBtn").classList.toggle("revision-mode", revisionMode);
-    $("modeBtn").querySelector("svg + *") ||
-      ($("modeBtn").childNodes[1].textContent = revisionMode ? "All Cards" : "Revision Mode");
-    // update button text
-    const textNode = [...$("modeBtn").childNodes].find((n) => n.nodeType === 3);
-    if (textNode) textNode.textContent = revisionMode ? " All Cards" : " Revision Mode";
+    const svg = $("modeBtn").querySelector("svg");
+    $("modeBtn").textContent = revisionMode ? " All Cards" : " Revision Mode";
+    if (svg) $("modeBtn").prepend(svg);
     loadCards();
   });
 

@@ -1,83 +1,79 @@
-# ChemVision AI implementation plan
+# ChemVision AI — Hybrid Architecture Implementation Plan
 
-This plan reflects the repository as audited on 2026-10-20. The project already contains authentication, reaction upload, a molecular studio, flashcards, quizzes, profile progress, theme support, and an ML inference adapter. Work should close identified correctness and reliability gaps without replacing the existing architecture.
+Updated for the hybrid EasyOCR + ML + Curated Reaction Knowledge Base + RDKit + Three.js completion work.
 
-## Follow-up completed on 2026-10-20
+## Guiding Principles
 
-- Added `docs/ML_MODEL_AUDIT.md`, `docs/DEPLOYMENT_GUIDE.md`, and the full `docs/dataset_report.json` sample accounting report.
-- Added `ml/audit_dataset.py`; independently checked 221/221 valid image records, including labels, file presence, and decodability.
-- Made the PyTorch dataset loader strict. It now raises instead of silently filtering unknown split labels or invalid records.
-- Made the trainer select checkpoints by validation macro-F1, log validation macro-F1/balanced accuracy, and preserve the best checkpoint instead of overwriting it with the final epoch.
-- Updated complete-manifest evaluation; all 54 test images are accounted for and unseen labels count as incorrect. Saved the complete per-class results and error examples.
-- Hardened production startup configuration to require a non-placeholder JWT secret and HTTPS CORS origins; development-only `null` and localhost allowances are disabled for production.
-- Added and ran `backend/tests/test_smoke.py` against a temporary SQLite database. All 3 tests pass. `backend/app.db` was not used.
-- Removed the public upload mount; image responses are owner-checked, non-cacheable, and fetched by the visualizer with the bearer token. The API smoke test verifies owner access, cross-user denial, no public `/uploads` route, and deletion of an owned image.
-- Added an accessible theme toggle and early saved-theme application to the landing page. Browser-verified light/dark and persistence after reload at the default viewport.
+1. **Preserve all existing working systems**: Keep vanilla HTML/CSS/JS pages (`home.html`, `signup.html`, `dashboard.html`, `visualizer.html`, `studio.html`, `flashcards.html`, `quiz.html`, `profile.html`), FastAPI + SQLAlchemy + JWT authentication, and existing `backend/app.db` user/learning data intact.
+2. **Scientific & ML honesty**: Never fabricate ML accuracy, never present a curated match as an ML prediction, and never display unverified guessed products. Label every result with its true `prediction_source` (`MODEL_PREDICTION`, `CURATED_REACTION_MATCH`, `USER_SELECTED_DEMO_REACTION`, `UNSUPPORTED_REACTION`).
+3. **Reliability first for live academic demo**: Every Easy, Medium, and Hard reaction must validate with RDKit, produce deterministic 3D ETKDG coordinates, compute bond transformations, and render interactively in Three.js.
 
-## Current hard blocker for ML training
+## Implementation Phases
 
-The provided class split cannot be evaluated or used to train safely: 8 of 14 validation samples and 33 of 54 test samples have classes absent from the 153-sample training set. The strict loader intentionally stops before fitting. No new model training or held-out score was produced. Replace/rebuild the splits from verified, licensed examples grouped by source document, then rerun the audit before model selection.
+### Phase 1 — Repository Audit & Reports (Done / In Progress)
+- Produce `docs/EXISTING_ARCHITECTURE.md`, `docs/CURRENT_ISSUES.md`, and update `docs/IMPLEMENTATION_PLAN.md`.
 
-## Completed in this audit pass
+### Phase 2 — RDKit Molecular Processing & Reaction Transformation Engine (`backend/chemistry/`)
+- Create clean modular chemistry package:
+  - `backend/chemistry/smiles_validator.py`: Canonical SMILES validation and multi-fragment / ionic handling.
+  - `backend/chemistry/molecule_parser.py`: Parse SMILES and structured species into RDKit `Mol` objects.
+  - `backend/chemistry/molecular_properties.py`: Formula, exact/average molar mass, formal charge, heavy-atom count, H-bond donors/acceptors, ring count.
+  - `backend/chemistry/molecular_3d.py`: `AllChem.ETKDGv3()` 3D conformer generation + UFF/MMFF94 geometry optimization, ionic fragment separation (so disconnected ions like `[Na+].[Cl-]` do not overlap), atom coordinates, and bond extraction.
+  - `backend/chemistry/bond_analyzer.py`: Generic reaction transformation engine comparing reactants and products (using atom-mapped SMILES / curated bond change descriptors / structural graph diffing) to identify broken bonds, formed bonds, changed bond orders, and participating atoms, plus educational mechanism steps.
+  - `backend/chemistry/reaction_validator.py`: Atom-conservation and charge-balance verification across reactants and products.
+- Keep `backend/app/services/molecule_service.py` delegating to `backend/chemistry/` so all existing callers (`studio.py`, `molecule_lookup.py`, `test_smoke.py`) remain 100% compatible.
 
-- Added `docs/PROJECT_AUDIT.md` with current architecture, evidence, status, blockers, and owner requirements.
-- Added byte-level image verification after MIME/size checks so a renamed non-image cannot be retained as an upload.
-- Excluded the low-performing classifier from the live upload path; it remains an experimental checkpoint for separate evaluation only.
-- Marked reaction matches as requiring user verification unless a parsed equation match also has adequate OCR confidence.
-- Removed runtime use of hand-authored molecular coordinates. Failed RDKit conformer embedding now fails instead of presenting a planar depiction as 3D; supported optimization uses UFF or MMFF where available.
-- Preserved actual fractional RDKit bond orders and report `unavailable` if reaction visualization could not generate every component.
-- Added a 404 for an unknown flashcard review and a 422 for duplicate question IDs in quiz submissions.
-- Added a dark charcoal molecular stage with polished element-colored atoms, atom-label toggle, distinct multiple bonds, and geometry-based camera fit.
-- Show the uploaded source image with an explicit reason when a verified 3D model cannot be shown or WebGL fails; reject incomplete reaction geometry instead of showing a partial model.
-- Handle empty Molecular Studio structures without starting a blank render loop, and dispose atom-label textures when replacing a scene.
+### Phase 3 — Curated Reaction Knowledge Base (`backend/app/services/common_reactions.py`)
+- Upgrade `COMMON_REACTIONS` into a complete, scientifically validated library covering **Easy**, **Medium**, and **Hard** tiers plus the existing supported reactions:
+  - **Easy**:
+    1. `rxn_easy_h2_combustion` — Hydrogen Combustion (`2H2 + O2 -> 2H2O`)
+    2. `rxn_easy_acid_base` — Acid–Base Neutralization (`HCl + NaOH -> NaCl + H2O`)
+    3. `rxn_easy_ethene_hydrogenation` — Ethene Hydrogenation (`C2H4 + H2 -> C2H6`)
+    4. Plus existing easy reactions (`Methane Combustion`, `Water Electrolysis`, `Hydrogen Peroxide Decomposition`, `Carbon Monoxide Oxidation`)
+  - **Medium**:
+    1. `rxn_med_fischer_esterification` — Fischer Esterification (`CH3COOH + C2H5OH -> CH3COOC2H5 + H2O`)
+    2. `rxn_med_sn2_substitution` — SN2 Nucleophilic Substitution (`C2H5Br + OH- -> C2H5OH + Br-`, represented chemically with `CCBr + [Na+].[OH-] -> CCO + [Na+].[Br-]` or explicit ionic species)
+    3. `rxn_med_ethanol_oxidation` — Ethanol Oxidation to Ethanal (`C2H5OH + [O] -> CH3CHO + H2O` / PCC / `K2Cr2O7`, plus existing full oxidation `C2H5OH + O2 -> CH3COOH + H2O`)
+    4. Plus existing medium reactions (`Haber–Bosch Ammonia Synthesis`, `Ethanol Dehydration`, `Hydrobromination of Propene`)
+  - **Hard**:
+    1. `rxn_hard_diels_alder` — Diels–Alder Cycloaddition (`C5H6 + C4H2O3 -> C9H8O3`, Cyclopentadiene + Maleic anhydride → endo-Norbornene-5,6-dicarboxylic anhydride)
+    2. `rxn_hard_aldol_condensation` — Aldol Condensation (`2CH3CHO -> CH3CH=CHCHO + H2O`, Acetaldehyde → Crotonaldehyde + Water, noting the aldol intermediate)
+    3. `rxn_hard_benzene_nitration` — Electrophilic Aromatic Substitution: Benzene Nitration (`C6H6 + HNO3 -> C6H5NO2 + H2O`, `H2SO4` catalyst)
+- Include structured fields: `reaction_id`, `difficulty`, `reagents`, `catalyst`, `solvents`, `conditions`, `bond_changes`, `mechanism_steps`, `explanations` (`beginner` and `detailed`), `scientific_references`, and `validation_status`.
 
-## Remaining phases
+### Phase 4 — EasyOCR Vision Pipeline & Existing ML Model Integration (`backend/vision/`, `ml/`)
+- Create `backend/vision/`:
+  - `image_validator.py`: Byte-level image verification (PNG/JPG/WEBP, size limits).
+  - `image_preprocessing.py`: OpenCV grayscale, denoising, Otsu/adaptive thresholding, CLAHE contrast enhancement, upscaling, morphological ops.
+  - `easyocr_engine.py`: Lazy thread-safe EasyOCR singleton returning text segments, bounding boxes, and confidence scores.
+  - `condition_parser.py`: Extract reagents, catalysts, solvents, temperatures, and pressures from OCR text.
+  - `reaction_text_extractor.py`: Normalize Unicode subscripts/superscripts/arrows, fix common OCR misreads, parse chemical equations, and return structured JSON with low-confidence review flags.
+- Integrate `ml_classifier.py` safely into `hybrid_resolver.py`:
+  - Expose actual checkpoint evaluation stats (`1/54` top-1, `0.0085` macro-F1) and SA-RxnDiagram detector stats (`0.596` micro-F1).
+  - Run classifier as a non-authoritative auxiliary signal when PyTorch is available; validate output before use and fall back to the curated reaction knowledge base when uncertain/invalid.
 
-### Phase 1: Chemistry correctness
+### Phase 5 — Hybrid Resolver, Explanations, DB Migration & Backend APIs
+- Implement `backend/app/services/hybrid_resolver.py` following the exact 10-step decision flow.
+- Implement `backend/app/services/explanation_service.py` generating validated Beginner and Detailed 8-point explanations.
+- Add non-destructive SQLite column migration in `backend/app/database.py` (preserving existing `app.db` tables & rows) and add `ReactionLibraryEntry` or expose curated catalog cleanly alongside `Reaction` history.
+- Expose all required endpoints under `/api/reaction/*`, `/api/vision/*`, `/api/models/status`, `/api/health` while preserving `/api/reactions/*`, `/health`, `/api/studio/*`, `/api/flashcards/*`, `/api/quizzes/*`, `/api/profile/*`.
 
-- Add tests for valid/invalid SMILES, deterministic coordinates, formula/weight, stereochemistry, aromatic bond order, charges, unsupported elements, and conformer failures.
-- Add atom hover/selection and molecule metadata/source display.
-- Add component-specific diagnostics for failed reaction structures; the current viewer safely falls back to the source image with a general explanation.
-- Add formula and equation balance checks before a registry match is treated as supported.
+### Phase 6 — Three.js 3D Visualizer Upgrade (`js/visualizer-page.js`, `visualizer.html`)
+- Fix zero-bond ionic molecule rendering (`NaCl`, `NaBr`, `[Na+].[OH-]`, `[Na+].[Br-]`).
+- Add dynamic element legend generated from the atoms actually present in the reaction.
+- Add interactive atom selection (raycasting click → displays element, atom ID, molecule, coordinates, participating/reacting role) and bond highlighting (broken bonds in coral-red, newly formed bonds in emerald-green, bond-order changes in amber).
+- Fix speed selector sync (`0.5x`, `1x`, `1.5x`, `2x`), add Previous Step / Next Step transport buttons, and render mode toggle (`Ball & Stick` / `Space-Filling` / `Stick`).
+- Synchronize 3D reaction stage (Reactants → Bond Highlight/Transition → Product Formation → Product Summary) with the Insight panel steps.
+- Add Beginner / Detailed explanation toggle and Prediction Source / Model Confidence / Bond Changes cards in `visualizer.html`.
 
-### Phase 2: Molecular Studio
+### Phase 7 — Frontend Integration (`dashboard.html`, `js/dashboard-page.js`, `js/api.js`)
+- Preserve existing sidebar, header, dropzone, stats cards, recent reactions, and quick access cards.
+- Add inside the existing Dashboard workspace:
+  - Difficulty selector tabs (`Easy`, `Medium`, `Hard`) displaying curated reaction cards with name, equation, reactants/products, reagents/conditions, and **Analyze & Visualize** button.
+  - Text / SMILES reaction input form (analyze equation or SMILES directly) alongside the existing image dropzone.
+  - Editable OCR review / correction panel when an uploaded image has uncertain OCR or needs manual adjustment before opening/re-analyzing in the visualizer.
 
-- Add a sketcher after reviewing maintained candidates, license, asset hosting, and browser compatibility.
-- Add explicit candidate selection for ambiguous PubChem lookups and a clear unknown identity state.
-- Implement fit-to-view from geometry bounds, ball-and-stick/stick/space-filling modes, and supported structure export.
-
-### Phase 3: Recognition and evaluation
-
-- Keep the current classifier informational only until it meets a held-out evaluation threshold on a representative dataset.
-- Audit the COCO source license and category coverage; its manifests report 153/14/54 images and 89 raw categories. It does not contain atom-level transcription targets.
-- Obtain additional licensed equation and molecular-structure images with verified labels and source-grouped train/validation/test splits.
-- Evaluate OCR character/sequence error and structure-aware correctness, not only reaction class top-k accuracy.
-- Do not claim training gains until a reproducible run and held-out evaluation are recorded.
-
-### Phase 4: Learning workflows
-
-- Add backend tests for flashcard state transitions, spaced review dates, persistence, empty filters, quiz answer ownership/validation, scoring, attempts and profile aggregation.
-- Prevent duplicate attempt creation with an idempotency key if retry semantics are needed by the frontend.
-- Expand content only through curated, reviewed questions/cards stored separately from application logic.
-
-### Phase 5: Profile and saved content
-
-- Add links to reopen owned reactions and saved molecules from history.
-- Add streak only after actual dated activity records are available; do not infer study time from review count.
-- Keep all profile aggregates derived from authenticated-user-owned records.
-
-### Phase 6: Security, migrations, and verification
-
-- Replace `create_all()`-only schema evolution with Alembic or explicit migrations before existing columns change.
-- Restrict production CORS origins, set a strong environment secret, and protect uploaded files if they contain private information.
-- Add upload size/format spoofing checks and authenticated-route ownership tests.
-- Perform browser checks for every page in light/dark mode and desktop/tablet/mobile widths.
-- Record exact tests, environment requirements, model/data sources and known failures in final delivery notes.
-
-## Required resources and setup
-
-- No new user input is needed for source-level work.
-- Production use needs a secure `JWT_SECRET_KEY`, configured `DATABASE_URL`, exact `FRONTEND_ORIGINS`, and persistent upload storage.
-- PubChem requires internet access. EasyOCR may download its pretrained OCR files on first inference.
-- A better reaction recognition model requires a larger licensed dataset with verified labels. GPU access is optional and only needed for practical fine-tuning at scale.
-- Do not automatically fetch large checkpoints or datasets without reviewing license, size, and compute requirements.
+### Phase 8 — End-to-End Testing & Final Documentation
+- Expand `backend/tests/` to test all Easy/Medium/Hard + legacy reactions individually, plus invalid images, OCR failures, invalid SMILES, unsupported reactions, and hybrid API contracts.
+- Run live FastAPI + static HTTP server and verify the UI + 3D canvas in a headless/live browser check if available, or full API + JS syntax/DOM verification.
+- Create/update all Part 16 documentation files (`README.md`, `docs/SYSTEM_ARCHITECTURE.md`, `docs/HYBRID_MODEL_ARCHITECTURE.md`, `docs/REACTION_LIBRARY.md`, `docs/MODEL_EVALUATION.md`, `docs/DEMO_TEST_REPORT.md`, `docs/IMPLEMENTATION_STATUS.md`, `docs/CHANGELOG.md`).

@@ -77,6 +77,20 @@ FLASHCARDS = [
         "back": "Count atoms of each element on both sides. A balanced equation has the same count for every element and preserves charge when ions are shown.",
         "example": "2H2 + O2 -> 2H2O has 4 H and 2 O atoms on both sides.",
     },
+    {
+        "topic": "Organic chemistry",
+        "difficulty": "hard",
+        "front": "What happens in a Diels-Alder [4+2] cycloaddition?",
+        "back": "A conjugated diene (4 pi electrons) reacts with a dienophile (2 pi electrons) in a concerted pericyclic step to form a six-membered ring with endo stereoselectivity.",
+        "example": "Cyclopentadiene + maleic anhydride -> endo-norbornene anhydride.",
+    },
+    {
+        "topic": "Organic chemistry",
+        "difficulty": "hard",
+        "front": "Why is concentrated H2SO4 required during benzene nitration?",
+        "back": "H2SO4 protonates HNO3 to generate the strong linear nitronium electrophile (NO2+), which benzene's pi electrons can attack.",
+        "example": "C6H6 + HNO3 --(H2SO4)--> C6H5NO2 + H2O.",
+    },
 ]
 
 
@@ -139,25 +153,89 @@ QUIZ_QUESTIONS = [
         "correct": 2,
         "explanation": "The amount of substance in moles is mass divided by molar mass.",
     },
+    {
+        "topic": "Organic chemistry",
+        "difficulty": "hard",
+        "prompt": "In an SN2 reaction of bromoethane with hydroxide ion, how does the nucleophile attack?",
+        "choices": [
+            "From the same side after Br- leaves",
+            "180 degrees opposite the C-Br bond in a concerted step",
+            "Through a planar radical intermediate",
+            "Only after protonation of Br",
+        ],
+        "correct": 1,
+        "explanation": "SN2 proceeds via concerted backside attack 180 degrees opposite the leaving group.",
+    },
+    {
+        "topic": "Organic chemistry",
+        "difficulty": "hard",
+        "prompt": "Which product forms when two equivalents of acetaldehyde undergo base-catalyzed aldol condensation with heating?",
+        "choices": ["Ethyl acetate", "Crotonaldehyde (but-2-enal) and water", "Diethyl ether", "Nitrobenzene"],
+        "correct": 1,
+        "explanation": "Base-catalyzed aldol addition followed by E1cb dehydration yields crotonaldehyde and water.",
+    },
+    {
+        "topic": "Inorganic chemistry",
+        "difficulty": "medium",
+        "prompt": "In the Haber-Bosch synthesis (N2 + 3H2 -> 2NH3), why are high pressure and an iron catalyst used?",
+        "choices": [
+            "To oxidize ammonia to nitric acid",
+            "To overcome the strong N≡N triple bond and shift equilibrium toward fewer gas moles",
+            "To freeze nitrogen into a liquid",
+            "To prevent hydrogen from reacting",
+        ],
+        "correct": 1,
+        "explanation": "Promoted iron lowers the activation energy for N≡N cleavage, and high pressure favors 2 moles of NH3 over 4 moles of reactant gas.",
+    },
+    {
+        "topic": "Physical chemistry",
+        "difficulty": "hard",
+        "prompt": "During catalytic hydrogenation of ethene (C2H4 + H2 -> C2H6), what happens to the carbon hybridization and catalyst?",
+        "choices": [
+            "Carbons change from sp2 to sp3 while the metal catalyst is regenerated unchanged",
+            "Carbons change from sp3 to sp while the catalyst is consumed",
+            "Carbons remain sp2 and form a polymer",
+            "Water is eliminated as a by-product",
+        ],
+        "correct": 0,
+        "explanation": "Adding H2 across the C=C double bond converts sp2 carbons into tetrahedral sp3 carbons; the Ni/Pd/Pt catalyst lowers activation energy without being consumed.",
+    },
+    {
+        "topic": "Chemical reactions",
+        "difficulty": "hard",
+        "prompt": "Why does the Diels-Alder reaction between cyclopentadiene and maleic anhydride require no external catalyst to form a bicyclic adduct?",
+        "choices": [
+            "It is an ionic neutralization",
+            "Six pi electrons reorganize synchronously in an orbital-symmetry-allowed [4+2] pericyclic transition state",
+            "Maleic anhydride decomposes into CO2 first",
+            "Cyclopentadiene acts as an inorganic acid",
+        ],
+        "correct": 1,
+        "explanation": "Thermal [4+2] cycloadditions are concerted pericyclic reactions governed by Woodward-Hoffmann orbital symmetry.",
+    },
 ]
 
 
 def seed_learning_content(db: Session) -> None:
-    if db.scalar(select(Flashcard.id).limit(1)) is None:
-        db.add_all(Flashcard(**card) for card in FLASHCARDS)
+    existing_fronts = set(db.scalars(select(Flashcard.front)).all())
+    for card in FLASHCARDS:
+        if card["front"] not in existing_fronts:
+            db.add(Flashcard(**card))
 
-    if db.scalar(select(QuizQuestion.id).limit(1)) is None:
-        for item in QUIZ_QUESTIONS:
-            question = QuizQuestion(
-                topic=item["topic"],
-                difficulty=item["difficulty"],
-                prompt=item["prompt"],
-                explanation=item["explanation"],
-            )
-            question.choices = [
-                QuizChoice(text=text, is_correct=(idx == item["correct"]))
-                for idx, text in enumerate(item["choices"])
-            ]
-            db.add(question)
+    existing_prompts = set(db.scalars(select(QuizQuestion.prompt)).all())
+    for item in QUIZ_QUESTIONS:
+        if item["prompt"] in existing_prompts:
+            continue
+        question = QuizQuestion(
+            topic=item["topic"],
+            difficulty=item["difficulty"],
+            prompt=item["prompt"],
+            explanation=item["explanation"],
+        )
+        question.choices = [
+            QuizChoice(text=text, is_correct=(idx == item["correct"]))
+            for idx, text in enumerate(item["choices"])
+        ]
+        db.add(question)
 
     db.commit()

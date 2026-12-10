@@ -10,6 +10,34 @@
   let currentQ    = 0;
   let submitted   = false;
   let lastAttempt = null;
+  let timerHandle = null;
+  let elapsedSecs = 0;
+
+  function formatTime(secs) {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function startQuizTimer() {
+    stopQuizTimer();
+    elapsedSecs = 0;
+    const box = $("timerBox");
+    const val = $("timerVal");
+    if (box) box.classList.remove("hidden");
+    if (val) val.textContent = "00:00";
+    timerHandle = window.setInterval(() => {
+      elapsedSecs += 1;
+      if (val) val.textContent = formatTime(elapsedSecs);
+    }, 1000);
+  }
+
+  function stopQuizTimer() {
+    if (timerHandle !== null) {
+      window.clearInterval(timerHandle);
+      timerHandle = null;
+    }
+  }
 
   // ── identity ──────────────────────────────────────────────────────────────
   async function loadIdentity() {
@@ -56,9 +84,22 @@
   }
 
   // ── start quiz ────────────────────────────────────────────────────────────
+  function setQuizError(msg) {
+    const el = $("quizStatusMsg");
+    if (!el) return;
+    if (!msg) {
+      el.classList.add("hidden");
+      el.textContent = "";
+    } else {
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+  }
+
   $("startBtn").addEventListener("click", async () => {
     const topic = $("topicSelect").value;
     const diff  = $("diffSelect").value;
+    setQuizError("");
     $("startBtn").disabled    = true;
     $("startBtn").textContent = "Loading…";
     try {
@@ -67,7 +108,7 @@
       if (diff)  params.difficulty = diff;
       questions = await api.quizQuestions(params);
       if (!questions.length) {
-        alert("No questions found for that combination. Try different filters.");
+        setQuizError("No questions found for that combination. Try different filters.");
         return;
       }
       answers   = {};
@@ -75,9 +116,10 @@
       submitted = false;
       buildNavDots();
       showScreen("quizScreen");
+      startQuizTimer();
       renderQuestion();
     } catch (err) {
-      alert("Could not load questions: " + err.message);
+      setQuizError("Could not load questions: " + err.message);
     } finally {
       $("startBtn").disabled    = false;
       $("startBtn").innerHTML   = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Start Quiz';
@@ -180,10 +222,11 @@
     try {
       lastAttempt = await api.submitQuiz(payload);
       submitted   = true;
+      stopQuizTimer();
       showResults(lastAttempt);
       loadHistory();  // refresh history quietly
     } catch (err) {
-      alert("Submission failed: " + err.message);
+      setQuizError("Submission failed: " + err.message);
     } finally {
       $("qSubmitBtn").disabled    = false;
       $("qSubmitBtn").textContent = "Submit Quiz";
@@ -208,7 +251,7 @@
     else               { $("resTitle").textContent = "More Study Needed"; }
 
     $("resSubtitle").textContent =
-      `${correct}/${attempt.total_questions} correct · ${pct}%`;
+      `${correct}/${attempt.total_questions} correct · ${pct}% · Time ${formatTime(elapsedSecs)}`;
 
     $("answersSection").classList.add("hidden");
     showScreen("resultsScreen");

@@ -146,3 +146,47 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* Keep user identity + theme toggle anchored cleanly at the top-right corner */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.topbar > .identity {
+  margin-left: auto;
+}
+
+/* Mobile navigation toggle & drawer across all workspace pages */
+.mobile-menu-btn {
+  display: none;
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--control, var(--panel));
+  color: var(--ink);
+  place-items: center;
+  cursor: pointer;
+}
+.mobile-menu-btn svg { width: 18px; height: 18px; }
+
+@media (max-width: 980px) {
+  .sidebar { justify-content: space-between; }
+  .mobile-menu-btn { display: grid; }
+  .sidebar.nav-open .nav {
+    display: flex !important;
+    width: 100%;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .sidebar.nav-open .exit {
+    display: flex !important;
+    width: 100%;
+    margin-top: 8px;
+  }
+}

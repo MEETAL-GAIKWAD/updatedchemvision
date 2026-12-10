@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class UserCreate(BaseModel):
@@ -11,6 +11,14 @@ class UserCreate(BaseModel):
     field_of_study: str | None = None
     institution: str | None = None
     learning_focus: str | None = None
+
+    @field_validator("full_name")
+    @classmethod
+    def validate_full_name(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise ValueError("Full name must contain at least 2 non-space characters.")
+        return cleaned
 
 
 class UserLogin(BaseModel):
@@ -36,6 +44,16 @@ class ProfileUpdate(BaseModel):
     institution: str | None = Field(default=None, max_length=180)
     learning_focus: str | None = Field(default=None, max_length=220)
 
+    @field_validator("full_name")
+    @classmethod
+    def validate_optional_full_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise ValueError("Full name must contain at least 2 non-space characters.")
+        return cleaned
+
 
 class TokenResponse(BaseModel):
     access_token: str
@@ -45,7 +63,10 @@ class TokenResponse(BaseModel):
 
 class ReactionRead(BaseModel):
     id: int
+    reaction_id: str | None = None
     reaction_name: str
+    difficulty: str | None = None
+    prediction_source: str | None = None
     original_filename: str | None = None
     image_path: str | None = None
     equation: str | None = None
@@ -68,6 +89,69 @@ class ReactionRead(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class ReactionAnalyzeRequest(BaseModel):
+    reaction_id: str | None = Field(default=None, max_length=120)
+    equation: str | None = Field(default=None, max_length=600)
+    smiles: str | None = Field(default=None, max_length=600)
+    save_history: bool = True
+
+
+class ReactionReanalyzeRequest(BaseModel):
+    equation: str = Field(min_length=1, max_length=600)
+
+
+class ReactionValidateRequest(BaseModel):
+    equation: str | None = Field(default=None, max_length=600)
+    reactant_smiles: list[str] | None = None
+    product_smiles: list[str] | None = None
+    reactant_coefficients: list[int] | None = None
+    product_coefficients: list[int] | None = None
+
+
+class ReactionVisualizeRequest(BaseModel):
+    reaction_id: str | None = Field(default=None, max_length=120)
+    smiles: str | None = Field(default=None, max_length=600)
+    equation: str | None = Field(default=None, max_length=600)
+
+
+class ReactionExamplesFilter(BaseModel):
+    difficulty: str | None = Field(default=None, pattern="^(easy|medium|hard)$")
+
+
+class HybridReactionResponse(BaseModel):
+    success: bool
+    id: int | None = None
+    reaction_id: str | None = None
+    reaction_name: str
+    difficulty: str | None = None
+    prediction_source: str
+    equation: str | None = None
+    reactants: list[Any] = []
+    products: list[Any] = []
+    reagents: list[Any] = []
+    catalyst: str | None = None
+    temperature: str | None = None
+    pressure: str | None = None
+    conditions: dict[str, Any] = {}
+    reaction_type: str | None = None
+    summary: str | None = None
+    mechanism: str | None = None
+    safety_notes: str | None = None
+    molecular_data: dict[str, Any] = {}
+    bond_changes: dict[str, Any] = {}
+    mechanism_steps: list[Any] = []
+    explanations: dict[str, Any] = {}
+    scientific_references: list[str] = []
+    validation_status: str = "VALIDATED_CURATED"
+    extracted_text: str | None = None
+    ocr_confidence: float | None = None
+    requires_verification: bool = False
+    ml_auxiliary: dict[str, Any] = {}
+    visualization_data: dict[str, Any] = {}
+    visualization_available: bool = False
+    explanation: str = ""
+
+
 class MoleculeValidateRequest(BaseModel):
     query: str = Field(min_length=1, max_length=600)
     name: str | None = Field(default=None, max_length=220)
@@ -88,6 +172,7 @@ class MoleculeRead(BaseModel):
     molecular_weight: float | None = None
     source: str | None = None
     identifiers: dict[str, Any] | None = None
+    properties: dict[str, Any] | None = None
     visualization_data: dict[str, Any] | None = None
     created_at: datetime | None = None
 
@@ -190,4 +275,5 @@ class ProfileProgress(BaseModel):
     flashcards_needing_revision: int
     saved_molecules: int
     saved_reactions: int
+    learning_streak_days: int = 0
     recent_activity: list[dict[str, Any]]

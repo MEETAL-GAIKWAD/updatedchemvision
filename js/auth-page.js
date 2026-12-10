@@ -10,6 +10,13 @@
     hint.textContent = message;
   };
 
+  const forgotBtn = document.getElementById("forgotPassBtn");
+  if (forgotBtn) {
+    forgotBtn.addEventListener("click", () => {
+      setHint("hintIn", "Self-service email reset is not configured in local mode. Create a new account or contact your lab administrator.");
+    });
+  }
+
   const formIn = document.getElementById("formIn");
   if (formIn) {
     formIn.addEventListener(

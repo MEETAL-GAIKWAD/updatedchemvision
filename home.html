@@ -317,25 +317,31 @@ footer{display:flex;justify-content:space-between;gap:16px;padding:30px 0;font-s
 <div class="wrap"><footer><span>© 2026 ChemVision AI</span><span>Built for curious scientific minds.</span></footer></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/theme.js"></script>
+<script src="js/three-studio.js?v=20261210c"></script>
+<script src="js/theme.js?v=20261210c"></script>
 <script>
 (function(){
   const canvas = document.getElementById('mol');
   if (!window.THREE || !canvas) return;
 
+  const studio = window.ChemVisionThreeStudio;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
   camera.position.set(0, 0, 11.5);
 
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  if (studio) studio.applyStudioRenderer(THREE, renderer);
+  else renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-  const key = new THREE.DirectionalLight(0xffffff, 0.95); key.position.set(-4, 6, 8); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xbfe9dc, 0.45); rim.position.set(6, -3, -6); scene.add(rim);
-  const spec = new THREE.PointLight(0xffffff, 0.6); spec.position.set(-3, 4, 6); scene.add(spec);
+  const env = studio ? studio.createStudioEnvMap(THREE, renderer) : { envMap: null };
+  if (env.envMap) scene.environment = env.envMap;
+  if (studio) studio.addStudioLights(THREE, scene);
+  else {
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const key = new THREE.DirectionalLight(0xffffff, 0.95); key.position.set(-4, 6, 8); scene.add(key);
+  }
 
-  const COLORS = { C:0x122b3c, O:0xd4472f, H:0xeef3f5 };
+  const COLORS = { C:0x1e252d, O:0xd92626, H:0xf2f6fa };
   const RADII  = { C:0.62, O:0.66, H:0.36 };
 
   // methoxyethane-like skeleton: C-C-O-C, matching the hero render
@@ -358,13 +364,12 @@ footer{display:flex;justify-content:space-between;gap:16px;padding:30px 0;font-s
   const group = new THREE.Group();
   scene.add(group);
 
-  const sphereGeo = new THREE.SphereGeometry(1, 48, 48);
+  const sphereGeo = new THREE.SphereGeometry(1, 64, 48);
   const mats = {};
   function mat(e){
-    if(!mats[e]) mats[e] = new THREE.MeshPhongMaterial({
-      color: COLORS[e], shininess: e==='H' ? 70 : 90,
-      specular: e==='H' ? 0x777777 : 0xbbbbbb
-    });
+    if(!mats[e]) mats[e] = studio
+      ? studio.createAtomMaterial(THREE, COLORS[e], env.envMap)
+      : new THREE.MeshPhongMaterial({ color: COLORS[e], shininess: 95, specular: 0xdddddd });
     return mats[e];
   }
 
@@ -375,8 +380,10 @@ footer{display:flex;justify-content:space-between;gap:16px;padding:30px 0;font-s
     group.add(m);
   });
 
-  const bondGeo = new THREE.CylinderGeometry(1,1,1,20,1,true);
-  const bondMat = new THREE.MeshPhongMaterial({color:0xcfdbe0, shininess:40});
+  const bondGeo = new THREE.CylinderGeometry(1,1,1,24,1,true);
+  const bondMat = studio
+    ? studio.createBondMaterial(THREE, env.envMap, { color: 0x9aaab6 })
+    : new THREE.MeshPhongMaterial({color:0x9aaab6, shininess:40});
   const up = new THREE.Vector3(0,1,0);
   bonds.forEach(([i,j])=>{
     const a = new THREE.Vector3().fromArray(atoms[i].p);

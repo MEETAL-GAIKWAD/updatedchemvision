@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, Depends
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
@@ -9,6 +11,27 @@ from app.schemas import ProfileProgress, ProfileUpdate, UserProfile
 
 
 router = APIRouter(prefix="/api/profile", tags=["profile"])
+
+
+def _compute_streak_days(timestamps: list[datetime | None]) -> int:
+    """Calculate consecutive active UTC days ending today or yesterday."""
+    active_dates = set()
+    for ts in timestamps:
+        if ts is None:
+            continue
+        dt = ts if ts.tzinfo is not None else ts.replace(tzinfo=timezone.utc)
+        active_dates.add(dt.astimezone(timezone.utc).date())
+    if not active_dates:
+        return 0
+    today = datetime.now(timezone.utc).date()
+    cursor = today if today in active_dates else (today - timedelta(days=1))
+    if cursor not in active_dates:
+        return 0
+    streak = 0
+    while cursor in active_dates:
+        streak += 1
+        cursor -= timedelta(days=1)
+    return streak
 
 
 @router.get("", response_model=UserProfile)
@@ -67,6 +90,7 @@ def get_progress(
     for attempt in attempts[:5]:
         recent_activity.append(
             {
+                "id": attempt.id,
                 "type": "quiz",
                 "title": attempt.topic or "Mixed quiz",
                 "detail": f"{attempt.score}/{attempt.total_questions} ({attempt.percentage:.0f}%)",
@@ -76,6 +100,7 @@ def get_progress(
     for molecule in saved_molecules[:5]:
         recent_activity.append(
             {
+                "id": molecule.id,
                 "type": "molecule",
                 "title": molecule.name,
                 "detail": molecule.formula or molecule.smiles,
@@ -85,6 +110,7 @@ def get_progress(
     for reaction in reactions[:5]:
         recent_activity.append(
             {
+                "id": reaction.id,
                 "type": "reaction",
                 "title": reaction.reaction_name,
                 "detail": reaction.equation or reaction.reaction_type or "Reaction upload",
@@ -92,6 +118,14 @@ def get_progress(
             }
         )
     recent_activity.sort(key=lambda item: item["created_at"], reverse=True)
+
+    all_timestamps = [
+        *(a.created_at for a in attempts),
+        *(r.last_reviewed_at for r in reviews),
+        *(m.created_at for m in saved_molecules),
+        *(rxn.created_at for rxn in reactions),
+    ]
+    streak_days = _compute_streak_days(all_timestamps)
 
     return ProfileProgress(
         total_quizzes_attempted=len(attempts),
@@ -109,5 +143,6 @@ def get_progress(
         flashcards_needing_revision=sum(1 for review in reviews if review.state == "needs_revision"),
         saved_molecules=len(saved_molecules),
         saved_reactions=len(reactions),
+        learning_streak_days=streak_days,
         recent_activity=recent_activity[:10],
     )

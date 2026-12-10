@@ -1,8 +1,12 @@
 (function () {
+  const isLocalHost =
+    window.location.protocol === "file:" ||
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
   const API_BASE =
     localStorage.getItem("chemvision_api_base") ||
     window.CHEMVISION_API_BASE ||
-    "http://127.0.0.1:8000";
+    (isLocalHost ? "http://127.0.0.1:8000" : window.location.origin);
   const TOKEN_KEY = "chemvision_token";
   const USER_KEY = "chemvision_user";
 
@@ -42,14 +46,27 @@
       headers.set("Authorization", `Bearer ${token()}`);
     }
 
+    const controller = new AbortController();
+    const timeoutMs = options.timeoutMs || 45000;
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+
     let response;
     try {
-      response = await fetch(`${API_BASE}${path}`, { ...options, headers });
-    } catch (_error) {
+      response = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers,
+        signal: options.signal || controller.signal,
+      });
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        throw new Error("Request timed out while waiting for the ChemVision backend.");
+      }
       // Network error — backend is not reachable
       throw new Error(
         "Cannot reach the ChemVision backend. Make sure FastAPI is running on port 8000."
       );
+    } finally {
+      window.clearTimeout(timeoutMs ? timer : null);
     }
 
     const text = await response.text();
@@ -157,6 +174,41 @@
       request("/api/profile", { method: "PUT", body: JSON.stringify(payload) }),
     reactions: () => request("/api/reactions"),
     reaction: (id) => request(`/api/reactions/${id}`),
+    reanalyzeReaction: (id, equation) =>
+      request(`/api/reactions/${id}/reanalyze`, {
+        method: "POST",
+        body: JSON.stringify({ equation }),
+      }),
+    reactionExamples: (difficulty = null) =>
+      request(`/api/reaction/examples${difficulty ? `?difficulty=${encodeURIComponent(difficulty)}` : ""}`),
+    reactionExample: (reactionId) =>
+      request(`/api/reaction/examples/${encodeURIComponent(reactionId)}`),
+    analyzeReaction: (payload) =>
+      request("/api/reaction/analyze", { method: "POST", body: JSON.stringify(payload) }),
+    validateReaction: (payload) =>
+      request("/api/reaction/validate", { method: "POST", body: JSON.stringify(payload) }),
+    visualizeReaction: (payload) =>
+      request("/api/reaction/visualize", { method: "POST", body: JSON.stringify(payload) }),
+    visionUpload: (file) => {
+      const form = new FormData();
+      form.append("file", file);
+      return request("/api/vision/upload", { method: "POST", body: form });
+    },
+    visionRecognize: (file, saveHistory = true) => {
+      const form = new FormData();
+      form.append("file", file);
+      return request(`/api/vision/recognize?save_history=${saveHistory ? "true" : "false"}`, {
+        method: "POST",
+        body: form,
+      });
+    },
+    visionSamples: () => request("/api/vision/samples"),
+    visionSampleBlob: async (sampleId) => {
+      const res = await fetch(`${API_BASE}/api/vision/samples/${encodeURIComponent(sampleId)}`);
+      if (!res.ok) throw new Error("Sample image unavailable.");
+      return res.blob();
+    },
+    modelsStatus: () => request("/api/models/status"),
     profileProgress: () => request("/api/profile/progress"),
     validateMolecule: (payload) =>
       request("/api/studio/validate", { method: "POST", body: JSON.stringify(payload) }),

@@ -4,18 +4,19 @@
 
   const $ = (id) => document.getElementById(id);
 
-  // ── element colours (CPK) ─────────────────────────────────────────────────
+  // ── element colours (vivid CPK) ───────────────────────────────────────────
   const ELEMENT = {
-    hydrogen: { symbol: "H", color: 0xf5f7f8, radius: 0.30 },
-    carbon:   { symbol: "C", color: 0x343a40, radius: 0.46 },
-    oxygen:   { symbol: "O", color: 0xe3423b, radius: 0.48 },
-    nitrogen: { symbol: "N", color: 0x3568d4, radius: 0.46 },
-    chlorine: { symbol: "Cl", color: 0x3aab57, radius: 0.52 },
-    sodium:   { symbol: "Na", color: 0x8c75e8, radius: 0.52 },
-    sulfur:   { symbol: "S", color: 0xe8c43b, radius: 0.50 },
-    fluorine: { symbol: "F", color: 0x51bd82, radius: 0.44 },
-    bromine:  { symbol: "Br", color: 0xaa492f, radius: 0.54 },
-    phosphorus:{ symbol: "P", color: 0xe88137, radius: 0.50 },
+    hydrogen:   { label: "Hydrogen",   symbol: "H",  color: 0xf2f6fa, hex: "#e8f0f2", radius: 0.30, vdw: 0.64 },
+    carbon:     { label: "Carbon",     symbol: "C",  color: 0x1e252d, hex: "#1e252d", radius: 0.48, vdw: 0.94 },
+    oxygen:     { label: "Oxygen",     symbol: "O",  color: 0xd61a1a, hex: "#d61a1a", radius: 0.48, vdw: 0.88 },
+    nitrogen:   { label: "Nitrogen",   symbol: "N",  color: 0x2563eb, hex: "#2563eb", radius: 0.46, vdw: 0.90 },
+    chlorine:   { label: "Chlorine",   symbol: "Cl", color: 0x16a34a, hex: "#16a34a", radius: 0.52, vdw: 1.00 },
+    sodium:     { label: "Sodium",     symbol: "Na", color: 0x7c4dff, hex: "#7c4dff", radius: 0.52, vdw: 1.10 },
+    sulfur:     { label: "Sulfur",     symbol: "S",  color: 0xeab308, hex: "#eab308", radius: 0.50, vdw: 1.02 },
+    fluorine:   { label: "Fluorine",   symbol: "F",  color: 0x4ade80, hex: "#4ade80", radius: 0.44, vdw: 0.84 },
+    bromine:    { label: "Bromine",    symbol: "Br", color: 0x9e2a1c, hex: "#9e2a1c", radius: 0.54, vdw: 1.06 },
+    phosphorus: { label: "Phosphorus", symbol: "P",  color: 0xea580c, hex: "#ea580c", radius: 0.50, vdw: 1.02 },
+    iodine:     { label: "Iodine",     symbol: "I",  color: 0x7e22ce, hex: "#7e22ce", radius: 0.56, vdw: 1.12 },
   };
 
   // ── state ─────────────────────────────────────────────────────────────────
@@ -23,6 +24,7 @@
   let searchTimer    = null;
   let threeState     = null;   // { renderer, scene, camera, root, … }
   let atomLabels     = [];
+  let activeStyle    = "ball_stick";
 
   // ── identity ──────────────────────────────────────────────────────────────
   async function loadIdentity() {
@@ -101,17 +103,21 @@
     $("searchResults").querySelectorAll(".search-result-item").forEach((el) => {
       el.addEventListener("click", () => {
         const r = results[parseInt(el.dataset.idx)];
-        loadMolecule(r);
         $("searchResults").innerHTML = "";
+        validateAndLoad(r.smiles, r.name, r.source, r.identifiers);
       });
     });
   }
 
   // ── validate SMILES directly ──────────────────────────────────────────────
-  async function validateAndLoad(smiles, name) {
+  async function validateAndLoad(smiles, name, sourceOverride, identifiersOverride) {
     try {
       const mol = await api.validateMolecule({ query: smiles, name: name || null });
-      loadMolecule({ ...mol, source: "RDKit" });
+      loadMolecule({
+        ...mol,
+        source: sourceOverride || mol.source || "RDKit",
+        identifiers: identifiersOverride || mol.identifiers || {},
+      });
     } catch (err) {
       showToast("Invalid SMILES: " + err.message);
     }
@@ -147,8 +153,43 @@
     $("molSource").textContent = data.source || "Search";
     $("molSmiles").textContent = data.smiles || "—";
 
+    const props = data.properties || {};
+    if ($("molExactMass")) $("molExactMass").textContent = props.exact_mass != null ? `${Number(props.exact_mass).toFixed(3)} Da` : "—";
+    if ($("molRings")) $("molRings").textContent = props.ring_count != null ? String(props.ring_count) : "—";
+    if ($("molHBond")) $("molHBond").textContent = (props.hbd_count != null && props.hba_count != null) ? `${props.hbd_count} / ${props.hba_count}` : "—";
+    if ($("molRotBonds")) $("molRotBonds").textContent = props.rotatable_bonds != null ? String(props.rotatable_bonds) : "—";
+
+    const firstMol = (vizData.molecules?.reactants || [])[0] || {};
+    const wrap2d = $("mol2DWrap");
+    const svg2d = $("mol2DSvg");
+    if (wrap2d && svg2d) {
+      if (firstMol.svg_2d) {
+        svg2d.innerHTML = firstMol.svg_2d;
+        wrap2d.style.display = "block";
+      } else {
+        svg2d.innerHTML = "";
+        wrap2d.style.display = "none";
+      }
+    }
+
     $("molInfo").classList.remove("hidden");
-    $("molLegend").style.display = "flex";
+    const legend = $("molLegend");
+    if (legend) {
+      const seen = new Map();
+      list(atoms).forEach((atom) => {
+        const el = atom.element || "unknown";
+        if (!seen.has(el)) {
+          const meta = ELEMENT[el] || { label: el, hex: "#8fb3b6" };
+          seen.set(el, meta);
+        }
+      });
+      if (seen.size) {
+        legend.innerHTML = Array.from(seen.values())
+          .map((m) => `<span class="legend-item"><span class="legend-dot" style="background:${m.hex};border:1px solid color-mix(in srgb,var(--ink) 32%,transparent)"></span>${api.escapeHtml(m.label || m.symbol || "")}</span>`)
+          .join("");
+      }
+      legend.style.display = "flex";
+    }
     $("vpEmpty").style.display   = "none";
 
     // render 3D
@@ -177,6 +218,7 @@
       return;
     }
     const THREE = window.THREE;
+    const studio = window.ChemVisionThreeStudio;
     const canvasWrap = $("canvasWrap");
 
     // Replace canvas
@@ -199,73 +241,59 @@
       $("vpEmpty").querySelector("span").textContent = "This browser could not create a WebGL canvas.";
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    if (studio) studio.applyStudioRenderer(THREE, renderer);
+    else renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(w, h, false);
 
-    // lights
-    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-    const key = new THREE.DirectionalLight(0xffffff, 0.9);
-    key.position.set(-4, 6, 8);
-    scene.add(key);
-    const rim = new THREE.DirectionalLight(0x5ff0c4, 0.4);
-    rim.position.set(6, -3, -6);
-    scene.add(rim);
+    const envBundle = studio ? studio.createStudioEnvMap(THREE, renderer) : { envMap: null, dispose() {} };
+    if (envBundle.envMap) scene.environment = envBundle.envMap;
+    if (studio) studio.addStudioLights(THREE, scene);
+    else {
+      scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+      const key = new THREE.DirectionalLight(0xffffff, 0.9);
+      key.position.set(-4, 6, 8);
+      scene.add(key);
+    }
 
     const root = new THREE.Group();
     scene.add(root);
 
-    // build atoms
-    const byId     = new Map();
+    // build glossy PBR atoms
+    const byId      = new Map();
     const radiiById = new Map();
+    const atomMeshes = [];
+    const bondMeshes = [];
     atomLabels = [];
-    const sphereGeo = new THREE.SphereGeometry(1, 48, 36);
+    const sphereGeo = new THREE.SphereGeometry(1, 64, 48);
     list(atoms).forEach((atom) => {
-      const meta = ELEMENT[atom.element] || { symbol: atom.element || "?", color: 0x8fb3b6, radius: 0.42 };
-      const mesh = new THREE.Mesh(
-        sphereGeo,
-        new THREE.MeshPhongMaterial({
-          color: meta.color,
-          specular: 0xffffff,
-          shininess: 115,
-          emissive: meta.color,
-          emissiveIntensity: 0.035,
-        })
-      );
+      const meta = ELEMENT[atom.element] || { symbol: atom.element || "?", color: 0x8fb3b6, radius: 0.42, vdw: 0.88 };
+      const mat = studio
+        ? studio.createAtomMaterial(THREE, meta.color, envBundle.envMap)
+        : new THREE.MeshPhongMaterial({ color: meta.color, specular: 0xffffff, shininess: 120 });
+      const mesh = new THREE.Mesh(sphereGeo, mat);
       mesh.scale.setScalar(meta.radius);
       mesh.position.fromArray(atom.position || [0, 0, 0]);
+      mesh.userData = { baseRadius: meta.radius, vdwRadius: meta.vdw || meta.radius * 2.0 };
       byId.set(atom.id, mesh.position.clone());
       radiiById.set(atom.id, meta.radius);
+      atomMeshes.push(mesh);
       root.add(mesh);
 
-      const labelCanvas = document.createElement("canvas");
-      labelCanvas.width = 128;
-      labelCanvas.height = 88;
-      const ctx = labelCanvas.getContext("2d");
-        if (!ctx) return;
-      ctx.fillStyle = "rgba(17, 20, 22, .68)";
-      ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(12, 10, 104, 68, 15);
-        else ctx.rect(12, 10, 104, 68);
-      ctx.fill();
-      ctx.fillStyle = "rgba(238, 244, 246, .9)";
-      ctx.font = "600 44px Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(meta.symbol || "?", 64, 45);
-      const texture = new THREE.CanvasTexture(labelCanvas);
-      if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
-      const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }));
-      label.scale.set(meta.symbol.length > 1 ? 0.62 : 0.48, 0.34, 1);
-      label.position.copy(mesh.position).add(new THREE.Vector3(0, meta.radius + 0.20, 0));
-      label.renderOrder = 10;
-      root.add(label);
-      atomLabels.push(label);
+      const label = studio ? studio.createCrispLabelSprite(THREE, renderer, meta.symbol || "?") : null;
+      if (label) {
+        label.position.copy(mesh.position).add(new THREE.Vector3(0, meta.radius + 0.22, 0));
+        root.add(label);
+        atomLabels.push(label);
+      }
     });
 
-    // build bonds
-    const bondGeo = new THREE.CylinderGeometry(1, 1, 1, 14, 1, true);
-    const bondMat = new THREE.MeshPhongMaterial({ color: 0xb6c0c5, specular: 0xffffff, shininess: 100 });
+    // build satin clearcoat bonds
+    const bondGeo = new THREE.CylinderGeometry(1, 1, 1, 28, 1, true);
+    const bondMat = studio
+      ? studio.createBondMaterial(THREE, envBundle.envMap, { color: 0x9aaab6 })
+      : new THREE.MeshPhongMaterial({ color: 0x9aaab6, specular: 0xffffff, shininess: 100 });
     const up      = new THREE.Vector3(0, 1, 0);
+    const viewZ   = new THREE.Vector3(0, 0, 1);
     list(bonds).forEach((bond) => {
       const a = byId.get(bond.from);
       const b = byId.get(bond.to);
@@ -273,26 +301,52 @@
       const dir = new THREE.Vector3().subVectors(b, a);
       if (dir.length() < 0.001) return;
       dir.normalize();
-      const start = a.clone().addScaledVector(dir, (radiiById.get(bond.from) || 0.4) * 0.74);
-      const end = b.clone().addScaledVector(dir, -(radiiById.get(bond.to) || 0.4) * 0.74);
+      const start = a.clone().addScaledVector(dir, (radiiById.get(bond.from) || 0.4) * 0.65);
+      const end = b.clone().addScaledVector(dir, -(radiiById.get(bond.to) || 0.4) * 0.65);
       const bondVector = new THREE.Vector3().subVectors(end, start);
       const length = bondVector.length();
       if (length < 0.05) return;
-      let perpendicular = new THREE.Vector3().crossVectors(dir, up).normalize();
+      let perpendicular = new THREE.Vector3().crossVectors(dir, viewZ);
+      if (perpendicular.lengthSq() < 0.02) perpendicular.crossVectors(dir, up);
       if (perpendicular.lengthSq() < 0.001) perpendicular.set(1, 0, 0);
+      perpendicular.normalize();
       const order = Number(bond.order) || 1;
       const count = order >= 2.5 ? 3 : order >= 1.5 ? 2 : 1;
-      const spacing = count === 3 ? 0.135 : 0.105;
+      const spacing = count === 3 ? 0.145 : 0.175;
       const offsets = count === 1 ? [0] : count === 2 ? [-spacing / 2, spacing / 2] : [-spacing, 0, spacing];
       offsets.forEach((offset) => {
         const cyl = new THREE.Mesh(bondGeo, bondMat);
-        const radius = count === 1 ? 0.075 : 0.052;
+        const radius = count === 1 ? 0.072 : count === 2 ? 0.048 : 0.038;
         cyl.scale.set(radius, length, radius);
         cyl.position.copy(start).add(end).multiplyScalar(0.5).addScaledVector(perpendicular, offset);
         cyl.quaternion.setFromUnitVectors(up, bondVector.clone().normalize());
+        bondMeshes.push(cyl);
         root.add(cyl);
       });
     });
+
+    function applyStyle(mode) {
+      activeStyle = mode;
+      const pill = $("vpModePill");
+      const btn = $("vpStyle");
+      if (mode === "space_filling") {
+        if (pill) pill.textContent = "SPACE-FILLING";
+        if (btn) btn.textContent = "Space-Filling";
+        atomMeshes.forEach((m) => m.scale.setScalar(m.userData.vdwRadius));
+        bondMeshes.forEach((b) => { b.visible = false; });
+      } else if (mode === "stick") {
+        if (pill) pill.textContent = "STICK MODEL";
+        if (btn) btn.textContent = "Stick";
+        atomMeshes.forEach((m) => m.scale.setScalar(0.14));
+        bondMeshes.forEach((b) => { b.visible = true; });
+      } else {
+        if (pill) pill.textContent = "BALL & STICK";
+        if (btn) btn.textContent = "Ball & Stick";
+        atomMeshes.forEach((m) => m.scale.setScalar(m.userData.baseRadius));
+        bondMeshes.forEach((b) => { b.visible = true; });
+      }
+    }
+    applyStyle(activeStyle);
 
     const bounds = new THREE.Box3().setFromObject(root);
     const center = bounds.getCenter(new THREE.Vector3());
@@ -337,6 +391,22 @@
       labelsBtn.textContent = visible ? "Labels on" : "Labels off";
       atomLabels.forEach((label) => { label.visible = visible; });
     };
+    const styleBtn = $("vpStyle");
+    if (styleBtn) {
+      const modes = ["ball_stick", "space_filling", "stick"];
+      styleBtn.onclick = () => {
+        applyStyle(modes[(modes.indexOf(activeStyle) + 1) % modes.length]);
+      };
+    }
+    const snapBtn = $("vpSnapshot");
+    if (snapBtn) {
+      snapBtn.onclick = () => {
+        const slug = (currentMolData && (currentMolData.formula || currentMolData.name) || "molecule")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_");
+        if (studio) studio.exportCanvasPng(renderer, scene, camera, `chemvision_studio_${slug}.png`);
+      };
+    }
     $("vpFull").onclick  = () =>
       !document.fullscreenElement
         ? canvasWrap.requestFullscreen?.()
@@ -350,8 +420,9 @@
       camera.aspect = nw / nh;
       camera.updateProjectionMatrix();
     }
+    const onFullscreen = () => setTimeout(resize, 50);
     window.addEventListener("resize", resize);
-    document.addEventListener("fullscreenchange", () => setTimeout(resize, 50));
+    document.addEventListener("fullscreenchange", onFullscreen);
     resize();
 
     let rafId;
@@ -369,6 +440,8 @@
       dispose() {
         cancelAnimationFrame(rafId);
         window.removeEventListener("resize", resize);
+        document.removeEventListener("fullscreenchange", onFullscreen);
+        if (envBundle && typeof envBundle.dispose === "function") envBundle.dispose();
         renderer.dispose();
         scene.traverse((obj) => {
           if (obj.geometry) obj.geometry.dispose();

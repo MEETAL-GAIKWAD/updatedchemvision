@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>ChemVision AI â€” Dashboard</title>
+<title>ChemVision AI — Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -108,7 +108,7 @@ button{font-family:inherit}
 .top-grid{display:grid;grid-template-columns:1fr 300px;gap:24px}
 .upload-card{
   background:linear-gradient(180deg,#e4f6ee,#eef9f4);border:1px solid rgba(0,163,122,.16);
-  border-radius:16px;padding:34px 36px 38px;position:relative;overflow:hidden;
+  border-radius:16px;padding:34px 36px 34px;position:relative;overflow:hidden;
 }
 .upload-card::after{
   content:"";position:absolute;top:-70px;right:-70px;width:220px;height:220px;border-radius:50%;
@@ -120,56 +120,125 @@ button{font-family:inherit}
   font-size:11.5px;font-weight:700;letter-spacing:.1em;color:#03906d;position:relative;z-index:1
 }
 .pill svg{width:14px;height:14px}
-.upload-card h2{margin:18px 0 10px;font-size:29px;font-weight:800;letter-spacing:-.03em;position:relative;z-index:1}
-.upload-card > p{margin:0 0 26px;color:var(--muted);font-size:15px;line-height:1.6;max-width:56ch;position:relative;z-index:1}
+.upload-card h2{margin:16px 0 8px;font-size:28px;font-weight:800;letter-spacing:-.03em;position:relative;z-index:1}
+.upload-card > p{margin:0 0 20px;color:var(--muted);font-size:14.5px;line-height:1.6;max-width:60ch;position:relative;z-index:1}
 
 .dropzone{
   position:relative;z-index:1;border:1.5px dashed rgba(0,163,122,.4);border-radius:12px;
-  background:rgba(255,255,255,.55);min-height:198px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:14px;text-align:center;cursor:pointer;
+  background:rgba(255,255,255,.55);min-height:172px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;text-align:center;cursor:pointer;
   transition:background .15s ease,border-color .15s ease;
 }
 .dropzone:hover,.dropzone.drag{background:rgba(255,255,255,.85);border-color:var(--accent)}
 .dropzone .dz-icon{
-  width:52px;height:52px;border-radius:50%;background:rgba(0,163,122,.14);color:var(--accent);
+  width:48px;height:48px;border-radius:50%;background:rgba(0,163,122,.14);color:var(--accent);
   display:grid;place-items:center;
 }
-.dropzone .dz-icon svg{width:24px;height:24px}
-.dropzone b{font-size:15.5px;font-weight:700}
+.dropzone .dz-icon svg{width:22px;height:22px}
+.dropzone b{font-size:15px;font-weight:700}
 .dropzone span{font-size:13px;color:var(--muted)}
 .dropzone input{display:none}
 
-.stat-col{display:flex;flex-direction:column;gap:24px}
+.text-analyze-box{
+  position:relative;z-index:1;margin-top:16px;padding-top:16px;border-top:1px solid rgba(0,163,122,.18);
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+}
+.text-analyze-box input{
+  flex:1;min-width:240px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font-size:14px;font-family:inherit;
+}
+.text-analyze-box button{
+  padding:11px 18px;border-radius:10px;border:0;background:var(--accent);color:#fff;
+  font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.text-analyze-box button:hover{background:#008f6b}
+.text-analyze-box button:disabled{opacity:.6;cursor:wait}
+.analyze-status{width:100%;font-size:12.5px;color:var(--muted);margin-top:2px}
+.analyze-status.err{color:#c93030}
+.sample-strip{position:relative;z-index:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+.sample-pill{border:1px solid rgba(0,163,122,.28);background:var(--panel);color:var(--ink-2);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:all .14s}
+.sample-pill:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.sample-pill:disabled{opacity:.6;cursor:wait}
+
+.stat-col{display:flex;flex-direction:column;gap:20px}
 .stat-card{
   background:var(--panel);border:1px solid var(--line);border-radius:16px;
-  padding:24px 24px 26px;box-shadow:0 10px 30px -22px rgba(6,33,44,.25);
+  padding:20px 22px 22px;box-shadow:0 10px 30px -22px rgba(6,33,44,.25);
 }
 .stat-card .icon{
-  width:38px;height:38px;border-radius:10px;background:var(--accent-soft);color:var(--accent);
-  display:grid;place-items:center;margin-bottom:18px;
+  width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;margin-bottom:14px;
 }
-.stat-card .icon svg{width:19px;height:19px}
-.stat-card b{display:block;font-size:32px;font-weight:800;letter-spacing:-.03em}
-.stat-card span{display:block;margin-top:6px;font-size:13.5px;color:var(--muted)}
+.stat-card .icon svg{width:18px;height:18px}
+.stat-card b{display:block;font-size:28px;font-weight:800;letter-spacing:-.03em}
+.stat-card b.sm{font-size:14px;line-height:1.45;font-weight:700}
+.stat-card span{display:block;margin-top:5px;font-size:13px;color:var(--muted)}
 
 /* ---------------- section headers ---------------- */
 .section-head{
-  display:flex;align-items:flex-end;justify-content:space-between;
-  margin:46px 0 20px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin:42px 0 18px;
 }
 .section-head .eyebrow{
   font-size:11.5px;font-weight:700;letter-spacing:.12em;color:var(--accent);margin-bottom:8px;
 }
-.section-head h3{margin:0;font-size:25px;font-weight:800;letter-spacing:-.03em}
+.section-head h3{margin:0;font-size:24px;font-weight:800;letter-spacing:-.03em}
+.model-report{margin-top:34px}
+.model-report .section-head{margin:0 0 16px}
+.model-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.model-report-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.model-report-label{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--accent)}
+.model-report-card h4{margin:8px 0;font-size:17px}
+.model-report-card p,.model-demo-note{color:var(--muted);font-size:12.5px;line-height:1.55}
+.model-report-card p{margin:0 0 14px}
+.model-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.model-metrics div{background:var(--bg);border-radius:9px;padding:10px 8px}
+.model-metrics b,.model-metrics span{display:block}
+.model-metrics b{font-size:17px;letter-spacing:-.02em}
+.model-metrics span{margin-top:3px;color:var(--muted);font-size:10.5px;line-height:1.3}
+.model-demo-note{margin:12px 2px 0}
+.model-demo-note b{color:var(--ink-2)}
 .view-all{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--ink)}
 .view-all svg{width:15px;height:15px;transition:transform .15s ease}
 .view-all:hover svg{transform:translateX(3px)}
+
+/* ---------------- difficulty demo selector ---------------- */
+.diff-tabs{display:inline-flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px}
+.diff-tab{
+  border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:8px;
+  font-size:13.5px;font-weight:700;cursor:pointer;transition:all .15s;
+}
+.diff-tab.active{background:var(--accent);color:#fff}
+.demo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.demo-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;
+  display:flex;flex-direction:column;gap:10px;transition:transform .15s,border-color .15s,box-shadow .15s;
+}
+.demo-card:hover{transform:translateY(-2px);border-color:rgba(0,163,122,.35);box-shadow:0 16px 34px -24px rgba(6,33,44,.28)}
+.demo-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.demo-badge{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.demo-badge.easy{background:rgba(0,163,122,.14);color:#008764}
+.demo-badge.medium{background:rgba(245,166,35,.16);color:#b9770e}
+.demo-badge.hard{background:rgba(212,71,47,.16);color:#b83220}
+.demo-cat{font-size:11px;font-weight:600;color:var(--muted)}
+.demo-card h4{margin:2px 0 0;font-size:17.5px;font-weight:800;letter-spacing:-.02em}
+.demo-eqn{font-size:13.5px;font-weight:600;color:var(--accent);margin:0}
+.demo-eqn sub{font-size:.7em}
+.demo-meta{font-size:12.5px;color:var(--muted);line-height:1.5}
+.demo-meta b{color:var(--ink-2)}
+.demo-actions{margin-top:auto;padding-top:10px;display:flex;gap:8px}
+.demo-btn{
+  flex:1;padding:10px 14px;border-radius:9px;border:0;background:var(--accent);color:#fff;
+  font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.demo-btn:hover{background:#008f6b}
+.demo-btn:disabled{opacity:.6;cursor:wait}
 
 /* ---------------- reaction cards ---------------- */
 .reactions{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .rcard{
   background:var(--panel);border:1px solid var(--line);border-radius:14px;
-  padding:22px 22px 24px;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;
+  padding:22px 22px 24px;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;cursor:pointer;
 }
 .rcard:hover{transform:translateY(-3px);box-shadow:0 18px 38px -22px rgba(6,33,44,.3);border-color:rgba(0,163,122,.3)}
 .tag{
@@ -182,7 +251,7 @@ button{font-family:inherit}
 .rcard hr{border:0;border-top:1px solid var(--line);margin:0 0 16px}
 .yield-row{display:flex;align-items:flex-end;justify-content:space-between}
 .yield-row .lbl{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:#93a8b0}
-.yield-row .val{display:block;margin-top:5px;font-size:22px;font-weight:800;color:var(--accent);letter-spacing:-.02em}
+.yield-row .val{display:block;margin-top:5px;font-size:19px;font-weight:800;color:var(--accent);letter-spacing:-.02em}
 .go{
   width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;
   color:var(--ink);transition:background .15s ease,color .15s ease,border-color .15s ease;
@@ -210,20 +279,23 @@ button{font-family:inherit}
 @media (max-width:1180px){
   .top-grid{grid-template-columns:1fr}
   .stat-col{flex-direction:row}
+  .demo-grid{grid-template-columns:repeat(2,1fr)}
+  .model-report-grid{grid-template-columns:1fr}
 }
 @media (max-width:980px){
   .shell{grid-template-columns:1fr}
   .sidebar{position:relative;flex-direction:row;flex-wrap:wrap;align-items:center;padding:16px 20px}
   .sidebar-spacer,.lab-card,.exit,.section-label,.nav{display:none}
   .topbar,.content{padding-left:22px;padding-right:22px}
-  .reactions,.quick{grid-template-columns:1fr}
+  .reactions,.quick,.demo-grid{grid-template-columns:1fr}
   .stat-col{flex-direction:column}
+  .model-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* theme toggle */
 .theme-toggle{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;color:var(--muted);transition:all .14s;flex-shrink:0}
 .theme-toggle:hover{background:var(--accent-soft);border-color:rgba(0,163,122,.3);color:var(--accent)}</style>
-<link rel="stylesheet" href="theme-polish.css">
+<link rel="stylesheet" href="theme-polish.css?v=20261210c">
 </head>
 <body>
 
@@ -246,8 +318,8 @@ button{font-family:inherit}
 
     <div class="lab-card">
       <div class="flask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L5.2 18A2 2 0 007 21h10a2 2 0 001.8-3L14 9.2V3"/></svg></div>
-      <h4>Lab workspace</h4>
-      <p>Backend-connected reaction workspace.</p>
+      <h4>Hybrid Lab</h4>
+      <p>EasyOCR + ML + Curated KB + RDKit ETKDGv3.</p>
     </div>
 
     <a class="exit" href="home.html">
@@ -260,16 +332,18 @@ button{font-family:inherit}
   <div class="main">
     <header class="topbar">
       <div class="greeting">
-        <h1>Good afternoon, Maya</h1>
-        <p>Ready to make another reaction visible?</p>
+        <h1>Good afternoon</h1>
+        <p>Ready to analyze and visualize a chemical reaction in 3D?</p>
       </div>
-      <div class="identity">
-        <div class="who"><b>Dr. Maya Chen</b><span>Organic Chemistry</span></div>
-        <div class="avatar" id="topAvatar">MC</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="identity">
+          <div class="who"><b>Loading…</b><span>Chemistry</span></div>
+          <div class="avatar" id="topAvatar">CV</div>
+        </div>
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
       </div>
-      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
-        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-      </button>
     </header>
 
     <div class="content">
@@ -279,10 +353,10 @@ button{font-family:inherit}
         <div class="upload-card">
           <span class="pill">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V7M8 11l4-4 4 4"/><path d="M4 17.5V19a2 2 0 002 2h12a2 2 0 002-2v-1.5"/></svg>
-            NEW ANALYSIS
+            HYBRID REACTION ANALYSIS
           </span>
-          <h2>Upload a reaction image</h2>
-          <p>Drop in a clear photo of a chemical equation. We'll prepare a 3D reaction workspace using backend analysis.</p>
+          <h2>Upload reaction image or enter equation</h2>
+          <p>Drop a reaction image for EasyOCR extraction, or enter an equation / reaction SMILES directly to generate validated 3D structures.</p>
 
           <label class="dropzone" id="dz" for="fileInput">
             <div class="dz-icon">
@@ -292,20 +366,91 @@ button{font-family:inherit}
             <span>PNG, JPG or WEBP · up to 8 MB</span>
             <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp">
           </label>
+
+          <div class="sample-strip" id="sampleImagesBar">
+            <span>Try a sample reaction image:</span>
+            <button type="button" class="sample-pill" data-sample-id="methane_combustion">Methane Combustion PNG</button>
+            <button type="button" class="sample-pill" data-sample-id="ethene_hydrogenation">Ethene Hydrogenation PNG</button>
+            <button type="button" class="sample-pill" data-sample-id="benzene_nitration">Benzene Nitration PNG</button>
+          </div>
+
+          <form class="text-analyze-box" id="textAnalyzeForm">
+            <input id="textReactionInput" type="text" placeholder="Enter equation (e.g. C2H4 + H2 -> C2H6), name, or SMILES (e.g. C=C.[H][H]>>CC)" autocomplete="off">
+            <button type="submit" id="textAnalyzeBtn">Analyze &amp; Visualize</button>
+            <div class="analyze-status" id="textAnalyzeStatus">Supports curated equations, reaction names, and balanced reaction SMILES.</div>
+          </form>
         </div>
 
         <div class="stat-col">
           <div class="stat-card">
             <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.5 8h3l2-2.5h7L17.5 8h3v11h-17z"/><circle cx="12" cy="13" r="3.2"/></svg></div>
-            <b>24</b>
+            <b>0</b>
             <span>Reactions explored</span>
           </div>
           <div class="stat-card">
             <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h11M6.5 21h11M7 3v5.2a5 5 0 002 4l2 1.5-2 1.5a5 5 0 00-2 4V21M17 3v5.2a5 5 0 01-2 4l-2 1.5 2 1.5a5 5 0 012 4V21"/></svg></div>
-            <b>8.4h</b>
-            <span>Time in 3D lab</span>
+            <b>—</b>
+            <span>Flashcards reviewed</span>
+          </div>
+          <div class="stat-card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <b class="sm" id="modelStatusSummary">Checking hybrid engine…</b>
+            <span id="modelStatusDetail">EasyOCR + Curated KB + RDKit</span>
           </div>
         </div>
+      </div>
+
+      <section class="model-report" aria-labelledby="modelReportTitle">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">TRANSPARENT MODEL RESULTS</div>
+            <h3 id="modelReportTitle">What the models can reliably do</h3>
+          </div>
+        </div>
+        <div class="model-report-grid">
+          <article class="model-report-card">
+            <span class="model-report-label">REACTION CLASSIFIER · EXPERIMENTAL</span>
+            <h4>EfficientNet-B0 · 32 classes</h4>
+            <p>Complete held-out test set: 54 images. This classifier is an auxiliary signal; live reaction identification uses OCR and the curated reaction library.</p>
+            <div class="model-metrics" id="classifierMetrics" aria-live="polite">
+              <div><b>1.85%</b><span>Accuracy</span></div>
+              <div><b>0.53%</b><span>Macro precision</span></div>
+              <div><b>2.13%</b><span>Macro recall</span></div>
+              <div><b>0.85%</b><span>Macro F1</span></div>
+            </div>
+          </article>
+          <article class="model-report-card">
+            <span class="model-report-label">DIAGRAM DETECTOR · LOCALIZATION ONLY</span>
+            <h4>Faster R-CNN MobileNetV3-Large FPN</h4>
+            <p>Tested on 400 images to find structure and text regions. It does not read equations or predict products.</p>
+            <div class="model-metrics" id="detectorMetrics" aria-live="polite">
+              <div><b>75.66%</b><span>Micro precision</span></div>
+              <div><b>49.15%</b><span>Micro recall</span></div>
+              <div><b>59.59%</b><span>Micro F1</span></div>
+            </div>
+          </article>
+        </div>
+        <p class="model-demo-note"><b>For a dependable live demo:</b> choose a reaction from the validated Easy, Medium, or Hard library below. Those are curated, balanced examples, not proof that the image classifier recognizes those reactions accurately.</p>
+      </section>
+
+      <!-- curated difficulty demonstration library -->
+      <div class="section-head" id="demoLibraryHead">
+        <div>
+          <div class="eyebrow">DEMONSTRATION MODE · VALIDATED LIBRARY</div>
+          <h3>Explore reactions by difficulty</h3>
+        </div>
+        <div class="diff-tabs" role="tablist" aria-label="Reaction difficulty filter">
+          <button class="diff-tab active" data-diff="easy" type="button">Easy</button>
+          <button class="diff-tab" data-diff="medium" type="button">Medium</button>
+          <button class="diff-tab" data-diff="hard" type="button">Hard</button>
+        </div>
+      </div>
+
+      <div class="demo-grid" id="demoExamplesGrid">
+        <article class="demo-card">
+          <span class="demo-badge easy">EASY</span>
+          <h4>Loading curated reactions…</h4>
+        </article>
       </div>
 
       <!-- recent reactions -->
@@ -314,41 +459,14 @@ button{font-family:inherit}
           <div class="eyebrow">CONTINUE EXPLORING</div>
           <h3>Recent reactions</h3>
         </div>
-        <a class="view-all" href="#">View all <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="view-all" href="visualizer.html">Open visualizer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
 
       <div class="reactions">
         <article class="rcard">
-          <span class="tag">ORGANIC</span>
-          <h4>Fischer Esterification</h4>
-          <p class="eqn">CH<sub>3</sub>COOH&nbsp; +&nbsp; C<sub>2</sub>H<sub>5</sub>OH&nbsp; â†’&nbsp; CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>&nbsp; +&nbsp; H<sub>2</sub>O</p>
-          <hr>
-          <div class="yield-row">
-            <div><span class="lbl">PREDICTED YIELD</span><span class="val">88%</span></div>
-            <div class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-          </div>
-        </article>
-
-        <article class="rcard">
-          <span class="tag">INDUSTRIAL</span>
-          <h4>Haberâ€“Bosch Process</h4>
-          <p class="eqn">N<sub>2</sub>&nbsp; +&nbsp; 3H<sub>2</sub>&nbsp; â‡Œ&nbsp; 2NH<sub>3</sub></p>
-          <hr>
-          <div class="yield-row">
-            <div><span class="lbl">PREDICTED YIELD</span><span class="val">72%</span></div>
-            <div class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-          </div>
-        </article>
-
-        <article class="rcard">
-          <span class="tag">COMBUSTION</span>
-          <h4>Methane Combustion</h4>
-          <p class="eqn">CH<sub>4</sub>&nbsp; +&nbsp; 2O<sub>2</sub>&nbsp; â†’&nbsp; CO<sub>2</sub>&nbsp; +&nbsp; 2H<sub>2</sub>O</p>
-          <hr>
-          <div class="yield-row">
-            <div><span class="lbl">PREDICTED YIELD</span><span class="val">96%</span></div>
-            <div class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-          </div>
+          <span class="tag">LOADING</span>
+          <h4>Loading reaction history…</h4>
+          <p class="eqn">Fetching from backend</p>
         </article>
       </div>
 
@@ -360,19 +478,19 @@ button{font-family:inherit}
       </div>
 
       <div class="quick">
-        <a class="qcard" href="#">
+        <a class="qcard" href="flashcards.html">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L5.2 18A2 2 0 007 21h10a2 2 0 001.8-3L14 9.2V3"/></svg></div>
-          <div class="txt"><b>Reaction library</b><span>Browse common transformations</span></div>
+          <div class="txt"><b>Flashcards</b><span>Review chemistry concepts</span></div>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a class="qcard" href="#">
+        <a class="qcard" href="studio.html">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.5 8h3l2-2.5h7L17.5 8h3v11h-17z"/><circle cx="12" cy="13" r="3.2"/></svg></div>
-          <div class="txt"><b>Molecule sandbox</b><span>Inspect sample structures</span></div>
+          <div class="txt"><b>Molecular Studio</b><span>Search PubChem &amp; validate SMILES</span></div>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a class="qcard" href="#">
+        <a class="qcard" href="quiz.html">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H12v18H6.5A2.5 2.5 0 014 18.5v-13zM20 5.5A2.5 2.5 0 0017.5 3H12v18h5.5a2.5 2.5 0 002.5-2.5v-13z"/></svg></div>
-          <div class="txt"><b>Learning notes</b><span>Review saved observations</span></div>
+          <div class="txt"><b>Chemistry Quiz</b><span>Test reaction knowledge</span></div>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
       </div>
@@ -393,8 +511,8 @@ button{font-family:inherit}
   });
 })();
 </script>
-<script src="js/theme.js"></script>
-<script src="js/api.js"></script>
-<script src="js/dashboard-page.js"></script>
+<script src="js/theme.js?v=20261210c"></script>
+<script src="js/api.js?v=20261210c"></script>
+<script src="js/dashboard-page.js?v=20261210c"></script>
 </body>
 </html>

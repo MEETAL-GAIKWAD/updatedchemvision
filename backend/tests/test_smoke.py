@@ -1,6 +1,7 @@
 """Small local smoke suite; uses a temporary database and never opens app.db."""
 from __future__ import annotations
 
+import atexit
 import os
 import sys
 import tempfile
@@ -12,12 +13,26 @@ from unittest.mock import patch
 BACKEND = Path(__file__).resolve().parents[1]
 ROOT = BACKEND.parent
 TEMP = tempfile.TemporaryDirectory(prefix="chemvision-test-")
-os.environ["DATABASE_URL"] = f"sqlite:///{Path(TEMP.name) / 'test.db'}"
-os.environ["UPLOAD_DIR"] = str(Path(TEMP.name) / "uploads")
-os.environ["JWT_SECRET_KEY"] = "test-only-secret-not-for-production-1234567890"
-os.environ["FRONTEND_ORIGINS"] = "http://testserver"
-sys.path.insert(0, str(BACKEND))
-sys.path.insert(0, str(ROOT / "ml"))
+os.environ.setdefault("DATABASE_URL", f"sqlite:///{Path(TEMP.name) / 'test.db'}")
+os.environ.setdefault("UPLOAD_DIR", str(Path(TEMP.name) / "uploads"))
+os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-not-for-production-1234567890")
+os.environ.setdefault("FRONTEND_ORIGINS", "http://testserver")
+if str(BACKEND) not in sys.path:
+    sys.path.insert(0, str(BACKEND))
+if str(ROOT / "ml") not in sys.path:
+    sys.path.insert(0, str(ROOT / "ml"))
+
+
+def _cleanup_smoke_temp():
+    try:
+        from app.database import engine
+        engine.dispose()
+    except Exception:
+        pass
+    TEMP.cleanup()
+
+
+atexit.register(_cleanup_smoke_temp)
 
 from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -67,8 +82,8 @@ class ChemVisionSmokeTests(unittest.TestCase):
             match_common_reaction(unbalanced["equation"], "methane_combustion.png", unbalanced)
         )
 
-    def test_twelve_curated_equations_match_and_build_3d_data(self):
-        self.assertEqual(len(COMMON_REACTIONS), 12)
+    def test_curated_equations_match_and_build_3d_data(self):
+        self.assertGreaterEqual(len(COMMON_REACTIONS), 17)
         for reaction in COMMON_REACTIONS:
             with self.subTest(reaction=reaction["reaction_name"]):
                 parsed = parse_equation(normalize_ocr_text(reaction["equation"]))
@@ -131,7 +146,7 @@ class ChemVisionSmokeTests(unittest.TestCase):
         headers = {"Authorization": f"Bearer {token}"}
         self.assertEqual(self.client.get("/api/profile", headers=headers).status_code, 200)
 
-        private_image = Path(TEMP.name) / "uploads" / "owned.png"
+        private_image = Path(os.environ["UPLOAD_DIR"]) / "owned.png"
         private_image.parent.mkdir(parents=True, exist_ok=True)
         private_image.write_bytes(b"private test image")
         with SessionLocal() as db:
@@ -188,9 +203,6 @@ class ChemVisionSmokeTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.client.close()
-        from app.database import engine
-        engine.dispose()
-        TEMP.cleanup()
 
 
 if __name__ == "__main__":

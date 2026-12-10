@@ -82,17 +82,18 @@ button{font-family:inherit}
 .content{padding:28px 40px 60px;max-width:1680px}
 
 /* ---------------- viewer + insight row ---------------- */
-.work-grid{display:grid;grid-template-columns:1fr 380px;gap:22px;align-items:start}
+.work-grid{display:grid;grid-template-columns:1fr 390px;gap:22px;align-items:start}
 
 .viewer{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px -22px rgba(6,33,44,.25)}
-.viewer-top{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line)}
+.viewer-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 22px;border-bottom:1px solid var(--line)}
 .viewer-top .lbl{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--muted)}
 .viewer-top .lbl .dot{width:7px;height:7px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 0 4px rgba(12,191,144,.18)}
 .viewer-top .lbl b{color:var(--ink);font-weight:700}
-.viewer-tools{display:flex;gap:6px}
-.tbtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--control);display:grid;place-items:center;color:var(--ink-2);cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.viewer-tools{display:flex;gap:6px;flex-wrap:wrap}
+.tbtn{min-width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--control);display:inline-grid;place-items:center;color:var(--ink-2);cursor:pointer;transition:background .15s ease,border-color .15s ease}
 .tbtn svg{width:15px;height:15px}
-.tbtn:hover{background:var(--accent-soft);border-color:rgba(0,163,122,.3);color:var(--accent)}
+.tbtn:hover,.tbtn[aria-pressed="true"]{background:var(--accent-soft);border-color:rgba(0,163,122,.35);color:var(--accent)}
+.tbtn.text-pill{width:auto;padding:0 10px;font-size:11px;font-weight:700;letter-spacing:.04em}
 
 .stage-wrap{position:relative;background:var(--stage);min-height:560px}
 .stage-wrap::before{
@@ -108,11 +109,29 @@ button{font-family:inherit}
   position:absolute;top:18px;left:22px;z-index:3;font-size:11.5px;font-weight:700;letter-spacing:.08em;
   color:var(--muted);background:var(--control);border:1px solid var(--line);border-radius:8px;padding:8px 13px;
 }
+.stage-status-pill{
+  position:absolute;top:18px;right:22px;z-index:3;font-size:11px;font-weight:700;letter-spacing:.06em;
+  color:var(--accent);background:var(--control);border:1px solid rgba(0,163,122,.28);border-radius:8px;padding:8px 13px;
+}
 #mol{position:relative;z-index:1;width:100%;height:560px;display:block;cursor:grab}
 #mol:active{cursor:grabbing}
-.reaction-map{position:absolute;z-index:3;top:68px;left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 36px));display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--panel) 88%,transparent);box-shadow:0 12px 34px rgba(10,30,35,.12);backdrop-filter:blur(12px);pointer-events:none}
-.reaction-side{min-width:0}.reaction-side:last-child{text-align:right}.reaction-side .label{display:block;margin-bottom:5px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.reaction-side .names{display:block;overflow:hidden;color:var(--ink);font-size:13px;font-weight:750;line-height:1.4;text-overflow:ellipsis}.reaction-arrow{color:var(--accent);font-size:30px;font-weight:400;line-height:1}
+.reaction-map{position:absolute;z-index:3;top:56px;left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 36px));display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;padding:9px 16px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel) 84%,transparent);box-shadow:0 10px 28px rgba(10,30,35,.12);backdrop-filter:blur(12px);pointer-events:none}
+.reaction-side{min-width:0}.reaction-side:last-child{text-align:right}.reaction-side .label{display:block;margin-bottom:2px;color:var(--muted);font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.reaction-side .names{display:block;overflow:hidden;color:var(--ink);font-size:12.5px;font-weight:750;line-height:1.3;text-overflow:ellipsis}.reaction-arrow{color:var(--accent);font-size:24px;font-weight:400;line-height:1}
 .reaction-map[hidden]{display:none}
+.atom-inspector{
+  position:absolute;right:22px;bottom:18px;z-index:3;max-width:280px;padding:10px 14px;border-radius:10px;
+  border:1px solid rgba(0,163,122,.32);background:color-mix(in srgb,var(--control) 94%,transparent);
+  backdrop-filter:blur(8px);font-size:12px;color:var(--ink-2);box-shadow:0 10px 26px rgba(0,0,0,.15);
+}
+.atom-inspector[hidden]{display:none}
+.atom-inspector b{display:block;color:var(--ink);font-size:13px;margin-bottom:3px}
+.atom-inspector span{display:block;color:var(--muted);line-height:1.45}
+
+.viewer-loading{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:color-mix(in srgb,var(--stage) 85%,transparent);color:var(--muted);font-size:13.5px;font-weight:600}
+.viewer-loading[hidden]{display:none}
+.spinner{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
 .equation-card{margin-top:24px;padding:18px 20px;border:1px solid rgba(0,163,122,.25);border-radius:14px;background:linear-gradient(110deg,var(--accent-soft),var(--soft-panel));}
 .equation-card .eyebrow{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--accent)}.equation-card .equation{display:block;margin-top:8px;color:var(--ink);font-size:clamp(17px,2.2vw,24px);font-weight:750;line-height:1.45;overflow-wrap:anywhere}.equation-card sub{font-size:.68em;line-height:0}
 .viewer-empty{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:72px 24px 84px}
@@ -124,38 +143,43 @@ button{font-family:inherit}
 .viewer-empty-copy p{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
 .label-toggle{width:auto;min-width:32px;padding:0 9px;font-size:11px;font-weight:700;letter-spacing:.04em}
 .legend{
-  position:absolute;left:22px;bottom:18px;z-index:3;display:flex;gap:18px;
-  background:var(--control);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:12.5px;color:var(--ink-2);
+  position:absolute;left:22px;bottom:18px;z-index:3;display:flex;flex-wrap:wrap;gap:14px;max-width:calc(100% - 330px);
+  background:var(--control);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:12px;color:var(--ink-2);
 }
-.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
-.legend i.c{background:#16384a}
-.legend i.o{background:#d4472f}
-.legend i.h{background:#dfe8e6;border:1px solid #b9c6c3}
+.legend i.c{background:#1e252d}
+.legend i.o{background:#d92626}
+.legend i.h{background:#e8f0f2;border:1px solid #b9c6c3}
 
-.transport{display:flex;align-items:center;gap:16px;padding:16px 22px;border-top:1px solid var(--line)}
+.transport{display:flex;align-items:center;gap:10px;padding:16px 22px;border-top:1px solid var(--line)}
 .tbtn.play{width:38px;height:38px;background:var(--accent);border-color:var(--accent);color:#fff}
-.tbtn.play:hover{background:#008f6b}
+.tbtn.play:hover{background:#008f6b;color:#fff}
 .tbtn.play svg{width:16px;height:16px}
-.scrub{flex:1;position:relative}
+.scrub{flex:1;position:relative;margin:0 6px}
 .scrub .track{height:5px;border-radius:99px;background:var(--track);position:relative;cursor:pointer}
-.scrub .fill{position:absolute;inset:0;width:20%;background:var(--accent);border-radius:99px;transition:width .3s ease}
-.scrub .handle{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;background:var(--accent);border:3px solid var(--control);box-shadow:0 0 0 1px rgba(0,163,122,.4);transform:translate(-50%,-50%);left:20%;transition:left .3s ease}
-.scrub .marks{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--muted)}
+.scrub .fill{position:absolute;inset:0;width:0%;background:var(--accent);border-radius:99px;transition:width .25s ease}
+.scrub .handle{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;background:var(--accent);border:3px solid var(--control);box-shadow:0 0 0 1px rgba(0,163,122,.4);transform:translate(-50%,-50%);left:0%;transition:left .25s ease}
+.scrub .marks{display:flex;justify-content:space-between;margin-top:10px;font-size:11.5px;color:var(--muted)}
 .speed{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;color:var(--ink-2);background:var(--control);cursor:pointer}
 .speed svg{width:13px;height:13px}
 
 /* ---------------- insight panel ---------------- */
 .insight{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 10px 30px -22px rgba(6,33,44,.25)}
-.insight-top{display:flex;align-items:center;justify-content:space-between}
-.chip{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:6px 12px}
+.insight-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chip-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:5px 11px;text-transform:uppercase}
+.diff-badge{font-size:10.5px;font-weight:800;letter-spacing:.08em;border-radius:999px;padding:5px 10px;text-transform:uppercase}
+.diff-badge.easy{background:rgba(0,163,122,.14);color:#008764}
+.diff-badge.medium{background:rgba(245,166,35,.16);color:#b9770e}
+.diff-badge.hard{background:rgba(212,71,47,.16);color:#b83220}
 .bookmark{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--control);display:grid;place-items:center;color:var(--ink-2);cursor:pointer}
 .bookmark svg{width:15px;height:15px}
 .bookmark.active{color:var(--accent);border-color:rgba(0,163,122,.4)}
 .insight h2{margin:14px 0 18px;font-size:22px;font-weight:800;letter-spacing:-.025em}
 
 .tabs{display:flex;gap:4px;background:var(--inset);border-radius:9px;padding:4px;margin-bottom:16px}
-.tab{flex:1;text-align:center;padding:9px 0;font-size:13.5px;font-weight:600;color:var(--muted);border-radius:7px;cursor:pointer;transition:background .15s ease,color .15s ease}
+.tab{flex:1;text-align:center;padding:9px 0;font-size:13px;font-weight:600;color:var(--muted);border-radius:7px;cursor:pointer;transition:background .15s ease,color .15s ease}
 .tab.active{background:var(--control);color:var(--ink);box-shadow:0 4px 12px -6px rgba(6,33,44,.25)}
 
 .tabpanel{display:none}
@@ -167,7 +191,7 @@ button{font-family:inherit}
 .step.active{background:var(--accent-soft)}
 .step .n{width:26px;height:26px;border-radius:50%;background:var(--inset);color:var(--muted);display:grid;place-items:center;font-size:12.5px;font-weight:700;flex-shrink:0;transition:background .15s ease,color .15s ease}
 .step.active .n{background:var(--accent);color:#fff}
-.step .t{font-size:14.5px;font-weight:600;color:var(--ink-2)}
+.step .t{font-size:14px;font-weight:600;color:var(--ink-2)}
 .step.active .t{color:var(--accent)}
 
 .callout{
@@ -178,16 +202,23 @@ button{font-family:inherit}
 .callout p{margin:9px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
 
 .details-list{display:flex;flex-direction:column;gap:0}
-.drow{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.drow{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:13px}
 .drow:last-child{border-bottom:0}
 .drow .k{color:var(--muted)}
-.drow .v{font-weight:600;text-align:right}
+.drow .v{font-weight:600;text-align:right;overflow-wrap:anywhere}
 
 .atoms-table{width:100%;border-collapse:collapse;font-size:13.5px}
 .atoms-table th{text-align:left;color:var(--muted);font-weight:600;font-size:11.5px;letter-spacing:.06em;padding:0 2px 10px;text-transform:uppercase}
 .atoms-table td{padding:10px 2px;border-top:1px solid var(--line)}
 .atoms-table .sw{display:inline-flex;align-items:center;gap:8px}
 .atoms-table i{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+.bond-list{display:flex;flex-direction:column;gap:8px}
+.bond-pill{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft-panel);font-size:12.5px}
+.bond-pill b{display:block;font-size:13px;margin-bottom:3px}
+.bond-pill.broken b{color:#d4472f}
+.bond-pill.formed b{color:#00a37a}
+.bond-pill.changed b{color:#c78c14}
 
 /* ---------------- reaction information (below) ---------------- */
 .info-card{
@@ -197,17 +228,33 @@ button{font-family:inherit}
 .info-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .info-head .eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.12em;color:var(--accent);margin-bottom:8px}
 .info-head h3{margin:0;font-size:24px;font-weight:800;letter-spacing:-.03em}
-.info-head p{margin:8px 0 0;font-size:14.5px;color:var(--muted);max-width:60ch;line-height:1.6}
+.info-head p{margin:8px 0 0;font-size:14.5px;color:var(--muted);max-width:65ch;line-height:1.6}
 .live{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
 .live i{width:7px;height:7px;border-radius:50%;background:#c7d2cf}
 .live.on i{background:var(--accent-2);box-shadow:0 0 0 3px rgba(12,191,144,.18);animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
+.ocr-edit-bar{
+  margin-top:18px;padding:14px 16px;border-radius:12px;border:1px solid rgba(199,140,20,.32);
+  background:var(--warning);display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+}
+.ocr-edit-bar[hidden]{display:none}
+.ocr-edit-bar label{font-size:12.5px;font-weight:700;color:var(--ink);width:100%}
+.ocr-edit-bar input{
+  flex:1;min-width:220px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font-size:13.5px;font-family:inherit;
+}
+.ocr-edit-bar button{
+  padding:9px 16px;border-radius:8px;border:0;background:var(--accent);color:#fff;
+  font-size:13px;font-weight:700;cursor:pointer;
+}
+.ocr-edit-bar button:hover{background:#008f6b}
+
 .info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:26px}
 .info-stat{background:var(--soft-panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .info-stat .k{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
 .info-stat .v{display:block;margin-top:8px;font-size:19px;font-weight:800;letter-spacing:-.02em}
-.info-stat .v.sm{font-size:15px;font-weight:700}
+.info-stat .v.sm{font-size:14.5px;font-weight:700}
 
 .info-body{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;margin-top:28px}
 .info-block h4{margin:0 0 10px;font-size:13.5px;font-weight:700;letter-spacing:.02em;color:var(--ink)}
@@ -215,11 +262,43 @@ button{font-family:inherit}
 .taglist{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .taglist span{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:6px 12px}
 
+.explain-card{margin-top:26px;padding:20px 22px;border-radius:14px;border:1px solid var(--line);background:var(--soft-panel)}
+.explain-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.explain-head h4{margin:0;font-size:15px;font-weight:800}
+.mode-switch{display:inline-flex;gap:4px;background:var(--inset);border-radius:8px;padding:3px}
+.mode-switch button{border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:6px;font-size:12.5px;font-weight:700;cursor:pointer}
+.mode-switch button.active{background:var(--control);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.explain-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.explain-item{padding:12px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:13px;line-height:1.55}
+.explain-item b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:4px}
+
 .compound-list{display:flex;flex-direction:column;gap:10px}
 .compound{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--soft-panel);border:1px solid var(--line);border-radius:10px}
 .compound .name{font-size:14px;font-weight:700}
 .compound .formula{font-size:12.5px;color:var(--muted);margin-top:2px}
 .compound .role{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--accent);background:var(--control);border:1px solid rgba(0,163,122,.25);border-radius:999px;padding:5px 10px;white-space:nowrap}
+
+.struct2d-card{margin-top:26px;padding:20px 22px;border-radius:14px;border:1px solid var(--line);background:var(--soft-panel)}
+.struct2d-card[hidden]{display:none}
+.struct2d-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.struct2d-head h4{margin:0;font-size:15px;font-weight:800}
+.struct2d-head span{font-size:12px;color:var(--muted)}
+.struct2d-flow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.struct2d-tile{flex:1;min-width:170px;max-width:250px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.struct2d-svg{width:100%;height:132px;background:#ffffff;border-radius:8px;border:1px solid rgba(6,33,44,.08);display:grid;place-items:center;overflow:hidden;padding:4px}
+.struct2d-svg svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.struct2d-tile b{font-size:13px;color:var(--ink)}
+.struct2d-tile small{font-size:11.5px;color:var(--muted)}
+.struct2d-arrow{font-size:24px;font-weight:700;color:var(--accent);padding:0 4px}
+
+.cv-overlay-card{margin-top:24px;padding:20px 22px;border-radius:14px;border:1px solid var(--line);background:var(--soft-panel)}
+.cv-overlay-card[hidden]{display:none}
+.cv-overlay-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.cv-overlay-head h4{margin:0;font-size:15px;font-weight:800}
+.cv-overlay-stage{position:relative;display:inline-block;max-width:100%;background:#ffffff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cv-overlay-stage canvas{display:block;max-width:100%;height:auto}
+.cv-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+.cv-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
 
 .safety{margin-top:24px;display:flex;gap:12px;background:var(--warning);border:1px solid rgba(199,140,20,.25);border-radius:12px;padding:16px 17px}
 .safety svg{width:19px;height:19px;color:var(--warning-ink);flex-shrink:0;margin-top:1px}
@@ -236,7 +315,7 @@ button{font-family:inherit}
 @media (max-width:1220px){
   .work-grid{grid-template-columns:1fr}
   .info-grid{grid-template-columns:repeat(2,1fr)}
-  .info-body{grid-template-columns:1fr}
+  .info-body,.explain-grid{grid-template-columns:1fr}
 }
 @media (max-width:980px){
   .shell{grid-template-columns:1fr}
@@ -245,13 +324,13 @@ button{font-family:inherit}
   .topbar,.content{padding-left:22px;padding-right:22px}
   .info-grid{grid-template-columns:1fr 1fr}
 }
-@media (max-width:620px){.viewer-empty-card{grid-template-columns:1fr;max-width:400px}.viewer-empty-card img{max-height:180px}}
+@media (max-width:620px){.viewer-empty-card{grid-template-columns:1fr;max-width:400px}.viewer-empty-card img{max-height:180px}.legend{max-width:calc(100% - 44px)}}
 @media (max-width:620px){.reaction-map{top:62px;gap:8px;padding:11px 12px}.reaction-side .names{font-size:11px}.reaction-arrow{font-size:24px}.equation-card{padding:15px}}
 
 /* theme toggle */
 .theme-toggle{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;color:var(--muted);transition:all .14s;flex-shrink:0}
 .theme-toggle:hover{background:var(--accent-soft);border-color:rgba(0,163,122,.3);color:var(--accent)}</style>
-<link rel="stylesheet" href="theme-polish.css">
+<link rel="stylesheet" href="theme-polish.css?v=20261210c">
 </head>
 <body>
 
@@ -265,14 +344,14 @@ button{font-family:inherit}
       <a href="studio.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9.5" ry="4.5" transform="rotate(35 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4.5" transform="rotate(-35 12 12)"/></svg>Molecular Studio</a>
       <a href="flashcards.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Flashcards</a>
       <a href="quiz.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Chemistry Quiz</a>
-      <a href="visualizer.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5l17 17M20.5 3.5l-17 17"/><circle cx="12" cy="12" r="8.5"/></svg>Visualizer</a>
+      <a class="active" href="visualizer.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5l17 17M20.5 3.5l-17 17"/><circle cx="12" cy="12" r="8.5"/></svg>Visualizer</a>
       <a href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-4 4.2-6 7.5-6s6.1 2 7.5 6"/></svg>Profile</a>
     </nav>
     <div class="sidebar-spacer"></div>
     <div class="lab-card">
       <div class="flask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L5.2 18A2 2 0 007 21h10a2 2 0 001.8-3L14 9.2V3"/></svg></div>
       <h4>Lab workspace</h4>
-      <p>Backend-connected reaction workspace.</p>
+      <p>RDKit 3D geometry + Three.js reaction viewer.</p>
     </div>
     <a class="exit" href="home.html">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
@@ -287,13 +366,15 @@ button{font-family:inherit}
         <h1 id="rxnTitle">Loading reaction…</h1>
         <p id="rxnEqnTop">Fetching data from backend…</p>
       </div>
-      <div class="identity">
-        <div class="who"><b>Dr. Maya Chen</b><span>Organic Chemistry</span></div>
-        <div class="avatar" id="topAvatar">MC</div>
+      <div class="topbar-right">
+        <div class="identity">
+          <div class="who"><b>Loading…</b><span>Chemistry</span></div>
+          <div class="avatar" id="topAvatar">CV</div>
+        </div>
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
       </div>
-      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
-        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-      </button>
     </header>
 
     <div class="content">
@@ -302,21 +383,30 @@ button{font-family:inherit}
         <!-- viewer -->
         <div class="viewer">
           <div class="viewer-top">
-            <div class="lbl"><span class="dot"></span><b>Molecular viewport</b>&nbsp;· drag to rotate&nbsp;· scroll to zoom</div>
+            <div class="lbl"><span class="dot"></span><b>Molecular viewport</b>&nbsp;· drag rotate · right-drag pan · click atom</div>
             <div class="viewer-tools">
               <button class="tbtn" id="btnReset" title="Reset view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg></button>
               <button class="tbtn" id="btnFit" title="Fit to view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 00-2 2v4M15 3h4a2 2 0 012 2v4M9 21H5a2 2 0 01-2-2v-4M15 21h4a2 2 0 002-2v-4"/></svg></button>
               <button class="tbtn label-toggle" id="btnLabels" type="button" aria-pressed="true" title="Toggle atom labels">Labels on</button>
+              <button class="tbtn text-pill" id="btnStyle" type="button" title="Switch molecular style">Ball &amp; Stick</button>
+              <button class="tbtn text-pill" id="btnHighlight" type="button" aria-pressed="true" title="Highlight reactive centers">Bonds on</button>
+              <button class="tbtn text-pill" id="btnSnapshot" type="button" title="Download 3D PNG snapshot">PNG</button>
+              <button class="tbtn text-pill" id="btnExportReport" type="button" title="Download reaction report JSON">Report</button>
               <button class="tbtn" id="btnFull" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 011-1h4M20 9V5a1 1 0 00-1-1h-4M4 15v4a1 1 0 001 1h4M20 15v4a1 1 0 01-1 1h-4"/></svg></button>
             </div>
           </div>
 
           <div class="stage-wrap" id="stageWrap">
-            <span class="mode-pill">BALL &amp; STICK</span>
+            <span class="mode-pill" id="modePill">BALL &amp; STICK</span>
+            <span class="stage-status-pill" id="stageStepPill">Reactants + Products</span>
             <div class="reaction-map" id="reactionMap" hidden aria-label="Reaction overview">
               <div class="reaction-side"><span class="label">Reactants</span><span class="names" id="mapReactants"></span></div>
               <span class="reaction-arrow" aria-hidden="true">→</span>
               <div class="reaction-side"><span class="label">Products</span><span class="names" id="mapProducts"></span></div>
+            </div>
+            <div class="viewer-loading" id="viewerLoading">
+              <div class="spinner"></div>
+              <span>Generating RDKit 3D molecular coordinates…</span>
             </div>
             <canvas id="mol"></canvas>
             <div class="viewer-empty" id="viewerEmpty" hidden>
@@ -328,31 +418,40 @@ button{font-family:inherit}
                 </div>
               </div>
             </div>
-            <div class="legend">
+            <div class="legend" id="atomLegend">
               <span><i class="c"></i>Carbon</span>
               <span><i class="o"></i>Oxygen</span>
               <span><i class="h"></i>Hydrogen</span>
             </div>
+            <div class="atom-inspector" id="atomInspector" hidden>
+              <b id="atomInspectorTitle">Atom</b>
+              <span id="atomInspectorDetail"></span>
+            </div>
           </div>
 
           <div class="transport">
-            <button class="tbtn" id="btnBack" title="Back to start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM19 5v14l-9-7z"/></svg></button>
-            <button class="tbtn play" id="btnPlay" title="Play"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="tbtn" id="btnBack" title="Restart animation"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM19 5v14l-9-7z"/></svg></button>
+            <button class="tbtn" id="btnPrevStep" title="Previous step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="tbtn play" id="btnPlay" title="Play / Pause"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="tbtn" id="btnNextStep" title="Next step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
             <div class="scrub">
               <div class="track" id="track"><div class="fill" id="fill"></div><div class="handle" id="handle"></div></div>
-              <div class="marks"><span>Reactants</span><span>Transition state</span><span>Products</span></div>
+              <div class="marks"><span>Reactants</span><span>Transition</span><span>Formation</span><span>Products</span></div>
             </div>
-            <div class="speed" id="speedBtn">
+            <button class="speed" id="speedBtn" type="button" title="Cycle animation speed">
               <span id="speedLabel">1×</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-            </div>
+            </button>
           </div>
         </div>
 
         <!-- insight -->
         <div class="insight">
           <div class="insight-top">
-            <span class="chip" id="rxnChip">ORGANIC · CONDENSATION</span>
+            <div class="chip-group">
+              <span class="chip" id="rxnChip">REACTION</span>
+              <span class="diff-badge easy" id="rxnDifficulty" hidden>EASY</span>
+            </div>
             <button class="bookmark" id="bookmarkBtn" title="Save reaction">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a1 1 0 011 1V21l-7-4-7 4V4.5a1 1 0 011-1z"/></svg>
             </button>
@@ -361,6 +460,7 @@ button{font-family:inherit}
 
           <div class="tabs">
             <div class="tab active" data-tab="steps">Steps</div>
+            <div class="tab" data-tab="bonds">Bonds</div>
             <div class="tab" data-tab="details">Details</div>
             <div class="tab" data-tab="atoms">Atoms</div>
           </div>
@@ -376,6 +476,10 @@ button{font-family:inherit}
             </div>
           </div>
 
+          <div class="tabpanel" id="panel-bonds">
+            <div class="bond-list" id="bondChangesList"></div>
+          </div>
+
           <div class="tabpanel" id="panel-details">
             <div class="details-list" id="detailsList"></div>
           </div>
@@ -389,30 +493,34 @@ button{font-family:inherit}
         </div>
       </div>
 
-      <!-- ============ reaction information (backend-ready) ============ -->
+      <!-- ============ reaction information ============ -->
       <section class="info-card" id="infoCard">
         <div class="info-head">
           <div>
             <div class="eyebrow">REACTION INFORMATION</div>
-            <h3 id="infoTitle">Fischer Esterification</h3>
-            <p id="infoSummary">Carboxylic acid and alcohol condense under acid catalysis to form an ester, releasing water as a by-product.</p>
+            <h3 id="infoTitle">Loading reaction…</h3>
+            <p id="infoSummary">Preparing validated molecular properties and reaction details.</p>
           </div>
-          <span class="live on" id="liveTag"><i></i>Sample data</span>
+          <span class="live on" id="liveTag"><i></i>Hybrid pipeline</span>
+        </div>
+
+        <div class="ocr-edit-bar" id="ocrCorrectionBox" hidden>
+          <label for="ocrEditInput">OCR / Equation Review — edit if recognition was uncertain and re-analyze:</label>
+          <input id="ocrEditInput" type="text" placeholder="e.g. CH3COOH + C2H5OH -> CH3COOC2H5 + H2O" />
+          <button id="ocrReanalyzeBtn" type="button">Re-analyze equation</button>
         </div>
 
         <div class="equation-card" id="infoEquationCard">
-          <span class="eyebrow">DETECTED REACTION</span>
+          <span class="eyebrow">BALANCED REACTION EQUATION</span>
           <strong class="equation" id="infoEquation">Waiting for reaction analysis…</strong>
         </div>
 
-        <div class="info-grid" id="infoStats">
-          <!-- populated by JS from reactionData.stats -->
-        </div>
+        <div class="info-grid" id="infoStats"></div>
 
         <div class="info-body">
           <div class="info-block">
             <h4>Mechanism summary</h4>
-            <p id="infoMechanism">Protonation of the carbonyl oxygen activates the acid toward nucleophilic attack by the alcohol, forming a tetrahedral intermediate that collapses with loss of water to give the ester.</p>
+            <p id="infoMechanism"></p>
             <div class="taglist" id="infoTags"></div>
           </div>
 
@@ -422,17 +530,53 @@ button{font-family:inherit}
           </div>
         </div>
 
+        <div class="explain-card" id="explainCard" hidden>
+          <div class="explain-head">
+            <h4 id="explainTitle">Educational Reaction Walkthrough</h4>
+            <div class="mode-switch">
+              <button type="button" id="explainBeginner" class="active">Beginner</button>
+              <button type="button" id="explainDetailed">Detailed</button>
+            </div>
+          </div>
+          <div class="explain-grid" id="explainGrid"></div>
+        </div>
+
+        <div class="struct2d-card" id="structures2DCard" hidden>
+          <div class="struct2d-head">
+            <h4>2D Skeletal Structures (RDKit)</h4>
+            <span>Generated directly from validated SMILES</span>
+          </div>
+          <div class="struct2d-flow" id="structures2DFlow"></div>
+        </div>
+
+        <div class="cv-overlay-card" id="cvOverlayCard" hidden>
+          <div class="cv-overlay-head">
+            <div>
+              <h4>Uploaded Image &amp; Faster R-CNN Region Localization</h4>
+              <span id="cvOverlaySummary" style="font-size:12.5px;color:var(--muted)">Localized structure and text bounding boxes (region localization only; does not transcribe SMILES).</span>
+            </div>
+            <button class="tbtn text-pill" id="btnToggleCvBoxes" type="button" aria-pressed="true">CV Boxes on</button>
+          </div>
+          <div class="cv-overlay-stage">
+            <canvas id="cvOverlayCanvas"></canvas>
+          </div>
+          <div class="cv-legend">
+            <span><i style="background:#00a37a"></i>Structure region</span>
+            <span><i style="background:#e59400"></i>Text region</span>
+          </div>
+        </div>
+
         <div class="safety" id="safetyBox">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L2.5 18a1.6 1.6 0 001.4 2.4h16.2a1.6 1.6 0 001.4-2.4L13.7 3.9a1.6 1.6 0 00-2.8 0z"/><path d="M12 9.5v4M12 16.5v.01"/></svg>
           <div>
             <b id="safetyTitle">Handling note</b>
-            <p id="safetyText">Acetic acid and ethanol are flammable and irritant. Work in a ventilated area and avoid skin contact with concentrated reagents.</p>
+            <p id="safetyText">Use standard laboratory safety practices.</p>
           </div>
         </div>
 
         <div class="backend-note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 4 4 4M16 9l4 4-4 4M13 5l-2 15"/></svg>
-          <span>Data loaded live from <code>GET /api/reactions/{id}</code> — upload a reaction image from the dashboard to populate this page.</span>
+          <span id="backendSourceNote">Generated via ChemVision Hybrid Pipeline (EasyOCR + Curated Knowledge Base + RDKit ETKDGv3 + Three.js). Educational stage animation does not simulate quantum reaction trajectories.</span>
         </div>
       </section>
 
@@ -441,11 +585,8 @@ button{font-family:inherit}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/three-studio.js?v=20261210c"></script>
 <script>
-/* =========================================================================
-   renderReaction(data) — called by visualizer-page.js after the API load.
-   Fills every panel on the page with live reaction data.
-   ========================================================================= */
 function renderReaction(data) {
   const safe = value => String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -460,47 +601,66 @@ function renderReaction(data) {
   document.getElementById('mapProducts').textContent  = data.productLine;
   document.getElementById('reactionMap').hidden = !data.reactantLine || !data.productLine || data.reactantLine === 'Not identified' || data.productLine === 'Not identified';
   document.getElementById('rxnChip').textContent    = data.chip;
-  document.getElementById('infoTitle').textContent  = data.title;
-  document.getElementById('infoEquation').innerHTML = data.equationHTML;
+
+  const diffEl = document.getElementById('rxnDifficulty');
+  if (diffEl) {
+    if (data.difficulty) {
+      diffEl.hidden = false;
+      diffEl.textContent = data.difficulty.toUpperCase();
+      diffEl.className = 'diff-badge ' + data.difficulty.toLowerCase();
+    } else {
+      diffEl.hidden = true;
+    }
+  }
+
+  document.getElementById('infoTitle').textContent     = data.title;
+  document.getElementById('infoEquation').innerHTML    = data.equationHTML;
   document.getElementById('infoSummary').textContent   = data.summary;
   document.getElementById('infoMechanism').textContent = data.mechanism;
   document.getElementById('safetyTitle').textContent   = data.safety.title;
   document.getElementById('safetyText').textContent    = data.safety.text;
 
-  // Stats grid
   document.getElementById('infoStats').innerHTML = data.stats.map(s => `
     <div class="info-stat">
       <span class="k">${safe(s.k)}</span>
       <span class="v${s.sm ? ' sm' : ''}">${safe(s.v)}</span>
     </div>`).join('');
 
-  // Condition tags
   document.getElementById('infoTags').innerHTML =
     data.tags.map(t => `<span>${safe(t)}</span>`).join('');
 
-  // Compounds list — include molecular weight when available
   document.getElementById('compoundList').innerHTML = data.compounds.map(c => `
     <div class="compound">
       <div>
         <div class="name">${safe(c.coeff > 1 ? c.coeff + ' × ' + c.name : c.name)}</div>
-        <div class="formula">${safe(c.formula)}${c.weight && c.weight !== '—' ? ' &nbsp;·&nbsp; ' + safe(c.weight) : ''}</div>
+        <div class="formula">${safe(c.formula)}${c.weight && c.weight !== '—' ? ' &nbsp;·&nbsp; ' + safe(c.weight) : ''}${c.smiles ? ' &nbsp;·&nbsp; SMILES: ' + safe(c.smiles) : ''}</div>
       </div>
       <span class="role">${safe(c.role)}</span>
     </div>`).join('');
 
-  // Details tab
   document.getElementById('detailsList').innerHTML = data.details.map(d => `
     <div class="drow"><span class="k">${safe(d.k)}</span><span class="v">${safe(d.v)}</span></div>`).join('');
 
-  // Atoms tab
   document.getElementById('atomsBody').innerHTML = data.atoms.map(a => `
     <tr>
-      <td><span class="sw"><i class="${a.cls}" style="background:${a.cls==='c'?'#16384a':a.cls==='o'?'#d4472f':'#dfe8e6'}"></i>${safe(a.el)}</span></td>
+      <td><span class="sw"><i style="background:${safe(a.hex)}"></i>${safe(a.el)}</span></td>
       <td>${safe(a.count)}</td>
       <td>${safe(a.role)}</td>
     </tr>`).join('');
 
-  // Steps list (used by play/pause scrubber)
+  const bondWrap = document.getElementById('bondChangesList');
+  if (bondWrap) {
+    const bc = data.bondChanges || {};
+    const items = [
+      ...(bc.broken_bonds || []).map(b => ({ cls: 'broken', label: 'Broken: ' + (b.bond || ''), desc: b.description || '' })),
+      ...(bc.formed_bonds || []).map(b => ({ cls: 'formed', label: 'Formed: ' + (b.bond || ''), desc: b.description || '' })),
+      ...(bc.changed_bond_orders || []).map(b => ({ cls: 'changed', label: 'Order Change: ' + (b.bond || ''), desc: b.description || '' })),
+    ];
+    bondWrap.innerHTML = items.length
+      ? items.map(it => `<div class="bond-pill ${it.cls}"><b>${safe(it.label)}</b><span>${safe(it.desc)}</span></div>`).join('')
+      : '<div class="bond-pill"><b>No bond transformation diff</b><span>Select a supported reaction to inspect broken and formed bonds.</span></div>';
+  }
+
   const stepsWrap = document.getElementById('stepsList');
   stepsWrap.innerHTML = data.steps.map((s, i) => `
     <div class="step${i === 0 ? ' active' : ''}" data-i="${i}">
@@ -510,14 +670,8 @@ function renderReaction(data) {
   wireSteps(data.steps);
 }
 
-/* =========================================================================
-   Step / scrubber controls (insight panel)
-   The 3-D play/pause animation is handled separately in visualizer-page.js
-   ========================================================================= */
 let currentStep = 0;
-let stepPlaying = false;
-let stepTimer   = null;
-let speed       = 1;
+window.__animSpeed = 1;
 
 function wireSteps(steps) {
   const stepEls  = () => Array.from(document.querySelectorAll('.step'));
@@ -526,52 +680,44 @@ function wireSteps(steps) {
   const handle   = document.getElementById('handle');
   const track    = document.getElementById('track');
 
-  function goTo(i) {
+  function goTo(i, sync3D = true) {
     currentStep = Math.max(0, Math.min(steps.length - 1, i));
     stepEls().forEach(el => el.classList.toggle('active', +el.dataset.i === currentStep));
-    if (whatText) whatText.textContent = steps[currentStep].text;
+    if (whatText && steps[currentStep]) whatText.textContent = steps[currentStep].text;
     const pct = steps.length > 1 ? (currentStep / (steps.length - 1)) * 100 : 0;
     if (fill)   fill.style.width  = pct + '%';
     if (handle) handle.style.left = pct + '%';
+    if (sync3D && typeof window.__setReactionStage === 'function') {
+      window.__setReactionStage(currentStep, steps.length);
+    }
   }
 
-  stepEls().forEach(el => el.addEventListener('click', () => {
-    goTo(+el.dataset.i);
-  }));
+  stepEls().forEach(el => el.addEventListener('click', () => goTo(+el.dataset.i, true)));
 
   if (track) {
     track.addEventListener('click', e => {
       const r   = track.getBoundingClientRect();
-      const pct = (e.clientX - r.left) / r.width;
-      goTo(Math.round(pct * (steps.length - 1)));
+      const pct = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      goTo(Math.round(pct * (steps.length - 1)), true);
     });
   }
 
-  window.__goToStep   = goTo;
-  window.__stepCount  = steps.length;
-  window.__stepsData  = steps;
-  goTo(0);
+  window.__goToStep  = goTo;
+  window.__getStep   = () => currentStep;
+  window.__stepCount = steps.length;
+  goTo(0, false);
 }
 
-function stopStepPlay() {
-  stepPlaying = false;
-  clearInterval(stepTimer);
-  const icon = document.getElementById('playIcon');
-  if (icon) icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
-}
-
-// Speed cycle button
 const speedBtn  = document.getElementById('speedBtn');
 const speedOpts = [1, 1.5, 2, 0.5];
 if (speedBtn) {
   speedBtn.addEventListener('click', () => {
-    const idx = speedOpts.indexOf(speed);
-    speed = speedOpts[(idx + 1) % speedOpts.length];
-    document.getElementById('speedLabel').textContent = speed + '×';
+    const idx = speedOpts.indexOf(window.__animSpeed);
+    window.__animSpeed = speedOpts[(idx + 1) % speedOpts.length];
+    document.getElementById('speedLabel').textContent = window.__animSpeed + '×';
   });
 }
 
-// Tabs
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -581,17 +727,11 @@ document.querySelectorAll('.tab').forEach(tab => {
   });
 });
 
-// Bookmark toggle
-const bookmarkBtn = document.getElementById('bookmarkBtn');
-if (bookmarkBtn) {
-  bookmarkBtn.addEventListener('click', function () {
-    this.classList.toggle('active');
-  });
-}
+// Bookmark button persistence is handled in js/visualizer-page.js
 </script>
 
-<script src="js/theme.js"></script>
-<script src="js/api.js"></script>
-<script src="js/visualizer-page.js"></script>
+<script src="js/theme.js?v=20261210c"></script>
+<script src="js/api.js?v=20261210c"></script>
+<script src="js/visualizer-page.js?v=20261210c"></script>
 </body>
 </html>

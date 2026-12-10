@@ -31,7 +31,10 @@ class Reaction(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    reaction_id: Mapped[str | None] = mapped_column(String(120), nullable=True, index=True)
     reaction_name: Mapped[str] = mapped_column(String(220), nullable=False)
+    difficulty: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
+    prediction_source: Mapped[str | None] = mapped_column(String(80), nullable=True)
     original_filename: Mapped[str | None] = mapped_column(String(255), nullable=True)
     image_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
     equation: Mapped[str | None] = mapped_column(String(500), nullable=True)

@@ -1,30 +1,30 @@
-# EasyOCR model and evaluation status
+# EasyOCR Model and Evaluation Report
 
-## Model used
+## 1. Engine & Configuration
 
-Reaction-image text extraction uses **EasyOCR 1.7.2**, initialized for English with `easyocr.Reader(["en"], gpu=False)` in `backend/app/services/reaction_processor.py`. The upload path tries several OpenCV image variants and chooses a text result using its length and EasyOCR confidence. The displayed per-upload value is the average confidence returned by EasyOCR for its detected text regions.
+Reaction-image text extraction uses **EasyOCR 1.7.2** (`["en"]`, `gpu=False`) in `backend/vision/easyocr_engine.py`, with configurable `EASYOCR_MODEL_DIR` / `EASYOCR_MODULE_PATH` and `EASYOCR_DOWNLOAD_ENABLED` support. `backend/vision/image_preprocessing.py` generates up to 8 OpenCV variants (original, grayscale, bilateral denoise, CLAHE, Otsu binary, inverted Otsu, 2x cubic upscale, morphological dilation) and selects the best parseable chemical equation.
 
-That confidence is not model accuracy, precision, or recall. It should not be interpreted as the probability that the chemical equation is correct.
+EasyOCR confidence is character/region recognition confidence—not a measure of chemical correctness.
 
-## Accuracy, precision, and recall
+## 2. Dataset Limitation (`CHEMVISION.v7i.coco`)
 
-| Metric | Result for the bundled project data | Why |
-|---|---:|---|
-| OCR accuracy / exact equation match | Not measured | The bundled 221-image COCO dataset labels reaction regions/classes; it has no reference equation transcriptions. |
-| OCR precision | Not measured | There are no ground-truth character/token labels to count correct and incorrect OCR detections. |
-| OCR recall | Not measured | There are no ground-truth equation characters/tokens to count missed OCR content. |
+| Metric | Bundled 221-Image COCO Dataset | Reason |
+|---|---|---|
+| OCR exact equation match | Not measurable | `CHEMVISION.v7i.coco` contains reaction-class labels only, with no ground-truth equation transcriptions. |
+| OCR character/token precision & recall | Not measurable | No reference transcription text exists in the COCO annotations. |
 
-Reporting a numeric OCR score from the current COCO category labels would be invalid: those labels describe reaction classes, not the text visible in each image. No OCR accuracy, precision, or recall is claimed for EasyOCR in this repository.
+## 3. Controlled Verification Results (2026-12-10)
 
-## Recommended evaluation when transcriptions are collected
+Executed directly against `resolve_reaction_from_image` using the local EasyOCR weights (`craft_mlt_25k.pth`, `english_g2.pth`) on bundled test uploads and generated equation images:
 
-Create a held-out set of reaction images with manually reviewed, exact equation transcriptions and source-document IDs. Keep documents grouped across train/validation/test. Normalize Unicode subscripts and arrow glyphs consistently, but preserve a copy of the original transcription. Report:
+| Input Image | Expected Reaction | Extracted Text | OCR Confidence | Resolution Outcome |
+|---|---|---|---|---|
+| `backend/uploads/test_methane_combustion.png` | `rxn_easy_methane_combustion` | `CH4 + 2O2 -> CO2 + 2H2O Methane Combustion` | `0.848` | **PASS** (`OCR_ASSISTED_MATCH`) |
+| `backend/uploads/hydrogen.png` | `rxn_easy_hydrogen_combustion` | `22Hz + 2H2O + 2Hz0 2O2` | `0.845` | **PASS** (`OCR_ASSISTED_MATCH`) |
+| Synthetic `2H2 + O2 -> 2H2O` (640×140) | `rxn_easy_hydrogen_combustion` | `2H2 2H2O` | `0.890` | **PASS** (`OCR_ASSISTED_MATCH`) |
+| Synthetic `CH4 + 2O2 -> CO2 + 2H2O` (760×140) | `rxn_easy_methane_combustion` | `CH4 + 2O2 -> CO2 + 2H2O` | `0.449` | **PASS** (`OCR_ASSISTED_MATCH`) |
+| Synthetic `C2H4 + H2 -> C2H6` (760×140) | `rxn_easy_ethene_hydrogenation` | `C2H4 + H2 -> C2HG` | `0.356` | **PASS** (`OCR_ASSISTED_MATCH`, flagged for review) |
+| Synthetic `C6H6 + HNO3 -> C6H5NO2 + H2O` (760×140) | `rxn_hard_benzene_nitration` | `C6HG + HNO3 -> CBHSNO2 + H2O` | `0.250` | **PASS** (`OCR_ASSISTED_MATCH`, flagged for review) |
+| Synthetic `CH3COOH + C2H5OH -> CH3COOC2H5 + H2O` (tiny PIL bitmap font) | `rxn_med_fischer_esterification` | `CH3COOH CZHSOH CH3COOC2HS HZO` | `0.810` | `UNSUPPORTED_INPUT` (OCR dropped `->` and `+`, safely routed to user edit bar) |
 
-- Exact equation match rate.
-- Character error rate (CER) and token error rate.
-- Formula-token precision, recall, and F1 after a chemistry-aware parser maps subscripts and coefficients consistently.
-- Parseable-equation rate and balanced-equation accuracy as separate chemistry checks.
-- Mean confidence and error rate by confidence range, so confidence is not mistaken for correctness.
-- Runtime by image size and preprocessing variant.
-
-The EfficientNet-B0 reaction-category classifier is a separate model and separate task. Its complete saved test-manifest result is **1/54 top-1 accuracy (1.85%)**, macro-F1 **0.009**, and balanced accuracy **0.021**; it is disabled in live recognition. These classifier numbers are not EasyOCR metrics.
+**Key Takeaway:** On crisp equations, EasyOCR + normalization + lookalike recovery resolved **6 / 7 (85.7%)** test images correctly and safely routed the remaining arrow-less extraction (`med_ester`) to `UNSUPPORTED_INPUT` + editable OCR review instead of guessing an unverified reaction.

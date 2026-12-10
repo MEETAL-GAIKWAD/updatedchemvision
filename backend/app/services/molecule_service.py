@@ -1,101 +1,20 @@
 """
 Molecule service for ChemVision AI.
 
-Builds per-molecule atom/bond/3-D coordinate data from SMILES using RDKit.
-
-Each molecule record returned by molecule_from_smiles() contains:
-  id           – unique string id
-  name         – display name
-  formula      – molecular formula (e.g. "CH4")
-  smiles       – canonical SMILES
-  molecular_weight – float, g/mol
-  atoms        – list of {id, element, position: [x,y,z]}
-  bonds        – list of {from, to, order}
+Delegates RDKit SMILES validation, ETKDGv3 3D conformer generation, force-field
+optimization, and bond transformation analysis to the `chemistry` package while
+preserving the existing API payload structure expected by the frontend and tests.
 """
+
+from __future__ import annotations
 
 import math
 from typing import Any
 
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Element meta (used by frontend renderer)
-# ─────────────────────────────────────────────────────────────────────────────
-ELEMENT_NAMES = {
-    "H":  "hydrogen",
-    "O":  "oxygen",
-    "C":  "carbon",
-    "N":  "nitrogen",
-    "Na": "sodium",
-    "Cl": "chlorine",
-    "S":  "sulfur",
-    "P":  "phosphorus",
-    "F":  "fluorine",
-    "Br": "bromine",
-}
-
-# Core builder
-# ─────────────────────────────────────────────────────────────────────────────
-
-def _rdkit_molecule(smiles: str, name: str | None = None) -> dict[str, Any] | None:
-    """Try to build molecule data using RDKit. Returns None if unavailable."""
-    try:
-        from rdkit import Chem
-        from rdkit.Chem import AllChem, Descriptors, rdMolDescriptors
-    except Exception:
-        return None
-
-    mol = Chem.MolFromSmiles(smiles)
-    if mol is None:
-        return None
-
-    # Molecular weight from plain (no-H) molecule first
-    mw = round(Descriptors.ExactMolWt(mol), 3)
-    formula_plain = rdMolDescriptors.CalcMolFormula(mol)
-
-    # Add explicit Hs for 3-D embedding
-    mol_h = Chem.AddHs(mol)
-    if AllChem.EmbedMolecule(mol_h, randomSeed=0xC0FFEE) != 0:
-        # A 2-D depiction must never be mislabeled as a 3-D conformer.
-        return None
-
-    try:
-        if AllChem.UFFHasAllMoleculeParams(mol_h):
-            AllChem.UFFOptimizeMolecule(mol_h, maxIters=200)
-        elif AllChem.MMFFHasAllMoleculeParams(mol_h):
-            AllChem.MMFFOptimizeMolecule(mol_h, maxIters=200)
-    except Exception:
-        # Keep the valid embedded conformer if force-field optimization is
-        # unavailable for this otherwise supported structure.
-        pass
-
-    conf = mol_h.GetConformer()
-    atoms = []
-    for atom in mol_h.GetAtoms():
-        symbol = atom.GetSymbol()
-        pos = conf.GetAtomPosition(atom.GetIdx())
-        atoms.append({
-            "id": f"a{atom.GetIdx()}",
-            "element": ELEMENT_NAMES.get(symbol, symbol.lower()),
-            "position": [round(pos.x, 3), round(pos.y, 3), round(pos.z, 3)],
-        })
-
-    bonds = []
-    for bond in mol_h.GetBonds():
-        bonds.append({
-            "from": f"a{bond.GetBeginAtomIdx()}",
-            "to":   f"a{bond.GetEndAtomIdx()}",
-            "order": bond.GetBondTypeAsDouble(),
-            "type": str(bond.GetBondType()),
-        })
-
-    formula = rdMolDescriptors.CalcMolFormula(mol_h)
-    return {
-        "formula": formula,
-        "name": name or formula_plain,
-        "molecular_weight": mw,
-        "atoms": atoms,
-        "bonds": bonds,
-    }
+from chemistry.bond_analyzer import analyze_reaction_bonds
+from chemistry.molecular_3d import ELEMENT_NAMES, molecule_to_3d_record
+from chemistry.molecular_properties import calculate_molecular_properties
+from chemistry.smiles_validator import validate_smiles_string
 
 
 def molecule_from_smiles(
@@ -104,102 +23,134 @@ def molecule_from_smiles(
     index: int = 0,
     coefficient: int = 1,
 ) -> dict[str, Any] | None:
-    """
-    Return a complete molecule record for the given SMILES.
-    Uses RDKit geometry only. Unsupported structures are omitted instead of
-    being shown with hand-authored coordinates that could imply false accuracy.
-    """
-    molecule = _rdkit_molecule(smiles, name)
-    if molecule is None:
+    """Return a complete RDKit 3D molecule record for the given SMILES, or None on failure."""
+    try:
+        record = molecule_to_3d_record(smiles, name=name, index=index, coefficient=coefficient)
+        # Preserve original input SMILES in `smiles` when callers compare against
+        # registry strings, while also exposing canonical_smiles.
+        record["canonical_smiles"] = record["smiles"]
+        record["smiles"] = smiles
+        return record
+    except Exception:
         return None
-
-    molecule["id"]          = f"mol-{index}-{molecule['formula'].lower()}"
-    molecule["smiles"]      = smiles
-    molecule["coefficient"] = coefficient
-    return molecule
 
 
 def build_visualization_data(reaction: dict[str, Any]) -> dict[str, Any]:
-    """
-    Build the full visualization_data dict from a COMMON_REACTIONS entry.
-    Includes per-molecule atoms, bonds, coords, weight, and coefficient.
-    """
-    smiles        = reaction.get("smiles") or {}
+    """Build the full visualization_data dict from a curated or resolved reaction entry."""
+    smiles = reaction.get("smiles") or {}
     reactant_names = reaction.get("reactants") or []
-    product_names  = reaction.get("products") or []
-    coefficients   = reaction.get("coefficients") or {}
+    product_names = reaction.get("products") or []
+    coefficients = reaction.get("coefficients") or {}
     r_coeff = coefficients.get("reactants", [])
     p_coeff = coefficients.get("products", [])
+    r_smiles = smiles.get("reactants", [])
+    p_smiles = smiles.get("products", [])
 
-    reactants = []
-    for idx, smile in enumerate(smiles.get("reactants", [])):
-        name  = reactant_names[idx] if idx < len(reactant_names) else None
+    reactants: list[dict[str, Any]] = []
+    errors: list[str] = []
+    for idx, smile in enumerate(r_smiles):
+        name = reactant_names[idx] if idx < len(reactant_names) else None
         coeff = r_coeff[idx] if idx < len(r_coeff) else 1
-        mol   = molecule_from_smiles(smile, name, idx, coeff)
-        if mol:
+        try:
+            mol = molecule_to_3d_record(smile, name=name, index=idx, coefficient=coeff)
+            mol["canonical_smiles"] = mol["smiles"]
+            mol["smiles"] = smile
             reactants.append(mol)
+        except Exception as exc:
+            errors.append(f"Reactant '{name or smile}': {exc}")
 
-    products = []
-    for idx, smile in enumerate(smiles.get("products", [])):
-        name  = product_names[idx] if idx < len(product_names) else None
+    products: list[dict[str, Any]] = []
+    for idx, smile in enumerate(p_smiles):
+        name = product_names[idx] if idx < len(product_names) else None
         coeff = p_coeff[idx] if idx < len(p_coeff) else 1
-        mol   = molecule_from_smiles(smile, name, idx + 20, coeff)
-        if mol:
+        try:
+            mol = molecule_to_3d_record(smile, name=name, index=idx + 20, coefficient=coeff)
+            mol["canonical_smiles"] = mol["smiles"]
+            mol["smiles"] = smile
             products.append(mol)
+        except Exception as exc:
+            errors.append(f"Product '{name or smile}': {exc}")
 
-    expected_count = len(smiles.get("reactants", [])) + len(smiles.get("products", []))
-    complete = len(reactants) + len(products) == expected_count
+    expected_count = len(r_smiles) + len(p_smiles)
+    complete = len(reactants) + len(products) == expected_count and expected_count > 0
+
+    bond_changes = reaction.get("bond_changes")
+    mechanism_steps = reaction.get("mechanism_steps")
+    if complete:
+        try:
+            transformation = analyze_reaction_bonds(
+                reactant_smiles=r_smiles,
+                product_smiles=p_smiles,
+                reactant_coeffs=r_coeff or None,
+                product_coeffs=p_coeff or None,
+                reaction_type=reaction.get("reaction_type"),
+                curated_bond_changes=bond_changes,
+                curated_mechanism_steps=mechanism_steps,
+            )
+        except Exception:
+            transformation = {
+                "broken_bonds": [],
+                "formed_bonds": [],
+                "changed_bond_orders": [],
+                "participating_atoms": [],
+                "mechanism_steps": mechanism_steps or [],
+            }
+    else:
+        transformation = {
+            "broken_bonds": [],
+            "formed_bonds": [],
+            "changed_bond_orders": [],
+            "participating_atoms": [],
+            "mechanism_steps": mechanism_steps or [],
+        }
 
     return {
-        "engine": "rdkit" if complete and expected_count else "unavailable",
+        "engine": "rdkit" if complete else "unavailable",
+        "errors": errors,
         "molecules": {
             "reactants": reactants,
-            "products":  products,
+            "products": products,
         },
+        "bond_changes": {
+            "broken_bonds": transformation.get("broken_bonds", []),
+            "formed_bonds": transformation.get("formed_bonds", []),
+            "changed_bond_orders": transformation.get("changed_bond_orders", []),
+            "participating_atoms": transformation.get("participating_atoms", []),
+        },
+        "mechanism_steps": transformation.get("mechanism_steps", []),
         "layout": {
             "note": (
-                "Educational ball-and-stick view. "
-                "Animation shows reaction stages, not molecular dynamics."
+                "Educational ball-and-stick 3D view generated via RDKit ETKDGv3. "
+                "Reaction stage animation depicts structural states, not molecular dynamics."
             ),
             "reactantSpread": max(2.2, math.sqrt(max(len(reactants), 1)) * 1.8),
-            "productSpread":  max(1.8, math.sqrt(max(len(products),  1)) * 1.6),
+            "productSpread": max(1.8, math.sqrt(max(len(products), 1)) * 1.6),
         },
     }
 
 
 def molecule_payload_from_smiles(smiles: str, name: str | None = None) -> dict[str, Any]:
-    """
-    Validate a SMILES string and return metadata plus 3-D visualization data.
-    Unlike reaction fallback rendering, invalid standalone molecules are rejected.
-    """
-    try:
-        from rdkit import Chem
-        from rdkit.Chem import Descriptors, rdMolDescriptors
-    except Exception as exc:
-        raise ValueError("RDKit is required for molecule validation.") from exc
-
-    mol = Chem.MolFromSmiles(smiles)
-    if mol is None:
-        raise ValueError("Invalid SMILES structure.")
-
-    canonical = Chem.MolToSmiles(mol, canonical=True)
-    formula = rdMolDescriptors.CalcMolFormula(mol)
-    molecular_weight = round(Descriptors.MolWt(mol), 3)
+    """Validate a SMILES string and return metadata plus ETKDGv3 3-D visualization data."""
+    validated = validate_smiles_string(smiles)
+    canonical = validated["canonical_smiles"]
+    props = calculate_molecular_properties(canonical, include_2d=True)
     display_name = name.strip() if name and name.strip() else "Unknown or unverified compound"
-    molecule = molecule_from_smiles(canonical, display_name, 0, 1)
-    if molecule is None:
-        raise ValueError("Could not generate 3-D coordinates for this molecule.")
+    try:
+        molecule = molecule_to_3d_record(canonical, name=display_name, index=0, coefficient=1)
+    except Exception as exc:
+        raise ValueError("Could not generate 3-D coordinates for this molecule.") from exc
 
     return {
         "name": display_name,
         "smiles": canonical,
-        "formula": formula,
-        "molecular_weight": molecular_weight,
+        "formula": props["formula"],
+        "molecular_weight": props["molecular_weight"],
+        "properties": props,
         "visualization_data": {
             "engine": "rdkit",
             "molecules": {"reactants": [molecule], "products": []},
             "layout": {
-                "note": "Validated standalone molecule generated from RDKit.",
+                "note": "Validated standalone molecule generated from RDKit ETKDGv3.",
                 "reactantSpread": 2.2,
                 "productSpread": 1.8,
             },

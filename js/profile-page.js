@@ -82,42 +82,48 @@
         } else if (label.includes("saved")) {
           b.textContent = p.saved_molecules || 0;
         } else if (label.includes("streak")) {
-          b.textContent = "—";
-        } else if (label.includes("study time") || label.includes("time")) {
+          const days = Number(p.learning_streak_days || 0);
+          b.textContent = days === 1 ? "1 day" : `${days} days`;
+        } else if (label.includes("reviews") || label.includes("study time") || label.includes("time")) {
           b.textContent = p.flashcards_reviewed
             ? p.flashcards_reviewed + " reviews"
-            : "—";
+            : "0 reviews";
         }
       });
 
       // Build recent activity section if it exists
       const activityContainer = document.getElementById("recentActivity");
       if (activityContainer && p.recent_activity && p.recent_activity.length) {
-        activityContainer.innerHTML = p.recent_activity.slice(0, 5).map((item) => {
+        activityContainer.innerHTML = p.recent_activity.slice(0, 6).map((item) => {
           const typeIcon = item.type === "quiz"
             ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;color:var(--accent)"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>`
             : item.type === "molecule"
             ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;color:var(--accent)"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9.5" ry="4.5" transform="rotate(35 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4.5" transform="rotate(-35 12 12)"/></svg>`
             : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;color:var(--accent)"><path d="M3.5 8h3l2-2.5h7L17.5 8h3v11h-17z"/><circle cx="12" cy="13" r="3.2"/></svg>`;
           const date = new Date(item.created_at).toLocaleDateString();
+          const href = item.type === "reaction" && item.id != null
+            ? `visualizer.html?id=${encodeURIComponent(item.id)}`
+            : item.type === "molecule"
+            ? "studio.html"
+            : "quiz.html";
           return `
-            <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px">
+            <a href="${href}" style="display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;text-decoration:none">
               ${typeIcon}
               <div style="flex:1;min-width:0">
                 <div style="font-size:14px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${api.escapeHtml(item.title)}</div>
                 <div style="font-size:12px;color:var(--muted)">${api.escapeHtml(item.detail)} · ${date}</div>
               </div>
-            </div>`;
+              <span style="font-size:12px;font-weight:700;color:var(--accent)">Open →</span>
+            </a>`;
         }).join("");
       }
 
       // Quiz accuracy
-      if (p.total_quizzes_attempted > 0) {
-        const quizEl = document.getElementById("quizStats");
-        if (quizEl) {
-          quizEl.textContent =
-            `${p.total_quizzes_attempted} attempt${p.total_quizzes_attempted > 1 ? "s" : ""} · avg ${(p.average_quiz_score || 0).toFixed(0)}%`;
-        }
+      const quizEl = document.getElementById("quizStats");
+      if (quizEl) {
+        quizEl.textContent = p.total_quizzes_attempted > 0
+          ? `${p.total_quizzes_attempted} attempt${p.total_quizzes_attempted > 1 ? "s" : ""} · avg ${(p.average_quiz_score || 0).toFixed(0)}%`
+          : "No quizzes attempted yet";
       }
 
       // Flashcard progress
