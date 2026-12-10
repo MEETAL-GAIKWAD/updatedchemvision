@@ -27,6 +27,5 @@ ml/__pycache__/
 ml/*.pyc
 .cache/
 
-# Dataset (already in repo, but exclude augmented outputs)
+# Exclude augmented dataset metadata
 *.rfinfo
-CHEMVISION.v7i.coco/
