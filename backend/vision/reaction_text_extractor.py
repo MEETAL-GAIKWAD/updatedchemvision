@@ -15,7 +15,7 @@ _UNICODE_SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789
 
 
 def _fix_formula_token(tok: str) -> str:
-    """Fix common OCR glyph confusions (0 vs O) in chemical formula tokens."""
+    """Fix common OCR glyph confusions (0/O, I/l, z/2, S/5, B/3) in chemical formula tokens."""
     if tok in ("->", "+"):
         return tok
 
@@ -30,48 +30,120 @@ def _fix_formula_token(tok: str) -> str:
             return m.group(1) + "O" + m.group(2)
         return t
 
-    t = re.sub(r"([A-Z][a-z]?\d+)0$", lambda m: m.group(0)[:-1] + "O", t)
+    # Whole-token chemical OCR lookalikes (safe against English words)
+    t = re.sub(r"^(\d*)HCI$", r"\1HCl", t)
+    t = re.sub(r"^(\d*)NaCI$", r"\1NaCl", t)
+    t = re.sub(r"^(\d*)CI(\d*)$", r"\1Cl\2", t)
+    t = re.sub(r"^(\d*)H[2zZ][oO0]$", r"\1H2O", t)
+    t = re.sub(r"^(\d*)H[2zZ][oO0][2zZ]$", r"\1H2O2", t)
+    t = re.sub(r"^(\d*)H[zZ]$", r"\1H2", t)
+    t = re.sub(r"^(\d*)O[zZ]$", r"\1O2", t)
+    t = re.sub(r"^(\d*)N[zZ]$", r"\1N2", t)
+    t = re.sub(r"^(\d*)CO[zZ]$", r"\1CO2", t)
+    t = re.sub(r"^(\d*)C0$", r"\1CO", t)
+    t = re.sub(r"^(\d*)NH[B3]$", r"\1NH3", t)
+    t = re.sub(r"^(\d*)CH[B3]([A-Za-z0-9=-]+)$", r"\1CH3\2", t)
+
+    # Carbon-hydrogen formula OCR lookalikes (Z/z->2, S->5, B->3 in uppercase C..H.. tokens)
+    t = re.sub(r"C[zZ]H", "C2H", t)
+    t = re.sub(r"CBH(\d)", r"C3H\1", t)
+    t = re.sub(r"C([2-9])HS(?=[A-Z0-9]|$)", r"C\1H5", t)
+    t = re.sub(r"CSH6\b", "C5H6", t)
+
+    # Zero / lowercase-o read instead of oxygen O inside formulas
+    t = re.sub(r"([A-Z][a-z]?\d+)[0o]$", lambda m: m.group(1) + "O", t)
+    t = re.sub(r"([A-Z][a-z]?\d+)[0o](\d)", lambda m: m.group(1) + "O" + m.group(2), t)
     t = re.sub(r"([A-Z])0(\d)", lambda m: m.group(1) + "O" + m.group(2), t)
     t = re.sub(r"([a-z])0([A-Z])", lambda m: m.group(1) + "O" + m.group(2), t)
     return t
 
 
 def normalize_ocr_text(raw: str) -> str:
-    """Normalize subscripts, arrows, whitespace, and 0/O chemical confusions."""
+    """Normalize subscripts, arrows, whitespace, and chemical OCR confusions."""
     if not raw:
         return ""
 
     text = raw.translate(_UNICODE_SUBSCRIPTS).translate(_UNICODE_SUPERSCRIPTS)
-    for pat in ["==>", "-->", "=>", "→", "⟶", "⟹", "—>", ">>", "⇌", "<=>"]:
+    for pat in ["==>", "-->", "=>", "→", "⟶", "⟹", "—>", ">>", "⇌", "<=>", '">']:
         text = text.replace(pat, " -> ")
     text = re.sub(r"\s*[-~=—]+\s*>\s*", " -> ", text)
+    # Reattach detached ion charges like "OH -" or "Br -" when not part of an arrow
+    text = re.sub(r"\b(OH|Br|Cl|Na|H)\s+([+-])(?=\s+->|\s+\+|\s*$)", r"\1\2", text)
     text = re.sub(r"[ \t]+", " ", text).strip()
 
     tokens = [_fix_formula_token(tok) for tok in text.split()]
     return re.sub(r"[ \t]+", " ", " ".join(tokens)).strip()
 
 
-def _parse_side(side_str: str) -> list[tuple[int, str]]:
+_FORMULA_TOKEN_RE = re.compile(r"^[A-Z][A-Za-z0-9\[\]\+\-\.\(\)=#]*$")
+
+
+def _is_chemical_formula_token(tok: str) -> bool:
+    """Distinguish chemical formula tokens (H2O, Br-, HCl, NaOH) from English words."""
+    if not tok or not _FORMULA_TOKEN_RE.match(tok):
+        return False
+    if any(ch.isdigit() for ch in tok):
+        return True
+    if tok.endswith(("+", "-")):
+        return len(tok) <= 8
+    # Digitless formulas like HCl, NaOH, NaCl, HBr, CO have >=2 uppercase element starts
+    if re.fullmatch(r"(?:[A-Z][a-z]?)+", tok) and sum(1 for c in tok if c.isupper()) >= 2:
+        return True
+    return False
+
+
+def _extract_edge_formula(part: str, *, prefer_trailing: bool) -> tuple[int, str] | None:
+    """Extract a chemical formula from an OCR segment containing adjacent title/label text."""
+    words = part.split()
+    if len(words) < 2:
+        return None
+
+    def try_leading() -> tuple[int, str] | None:
+        m_lead = re.match(r"^(\d+)?([A-Z][A-Za-z0-9\[\]\+\-\.\(\)=#]*)$", words[0])
+        if m_lead and _is_chemical_formula_token(m_lead.group(2)):
+            return (int(m_lead.group(1)) if m_lead.group(1) else 1, m_lead.group(2))
+        if words[0].isdigit() and len(words) >= 2 and _is_chemical_formula_token(words[1]):
+            return (int(words[0]), words[1])
+        return None
+
+    def try_trailing() -> tuple[int, str] | None:
+        m_trail = re.match(r"^(\d+)?([A-Z][A-Za-z0-9\[\]\+\-\.\(\)=#]*)$", words[-1])
+        if m_trail and _is_chemical_formula_token(m_trail.group(2)):
+            if m_trail.group(1):
+                return (int(m_trail.group(1)), m_trail.group(2))
+            if len(words) >= 2 and words[-2].isdigit():
+                return (int(words[-2]), m_trail.group(2))
+            return (1, m_trail.group(2))
+        return None
+
+    order = (try_trailing, try_leading) if prefer_trailing else (try_leading, try_trailing)
+    for fn in order:
+        res = fn()
+        if res is not None:
+            return res
+    return None
+
+
+def _parse_side(side_str: str, *, side: str = "left") -> list[tuple[int, str]]:
     tokens: list[tuple[int, str]] = []
-    for part in re.split(r"\s*\+\s*", side_str.strip()):
-        part = part.strip()
-        if not part:
-            continue
+    parts = [p.strip() for p in re.split(r"\s*\+\s*", side_str.strip()) if p.strip()]
+    for idx, part in enumerate(parts):
         m = re.match(r"^(\d+)?\s*([A-Z][A-Za-z0-9\[\]\+\-\.\(\)=#]*)$", part)
         if m:
             coeff = int(m.group(1)) if m.group(1) else 1
             formula = m.group(2).strip()
             tokens.append((coeff, formula))
-        else:
-            m2 = re.match(r"^(\d+)([A-Z][A-Za-z0-9\[\]\+\-\.=]*)$", part)
-            if m2:
-                tokens.append((int(m2.group(1)), m2.group(2)))
-            else:
-                # Handle OCR segments where a title/label follows the last formula, e.g. "2H2O Methane Combustion"
-                m3 = re.match(r"^(\d+)?\s*([A-Z][A-Za-z0-9\[\]\+\-\.\(\)=#]*\d[A-Za-z0-9\[\]\+\-\.\(\)=#]*)(?:\s+.+)$", part)
-                if m3:
-                    coeff = int(m3.group(1)) if m3.group(1) else 1
-                    tokens.append((coeff, m3.group(2).strip()))
+            continue
+        m2 = re.match(r"^(\d+)([A-Z][A-Za-z0-9\[\]\+\-\.=]*)$", part)
+        if m2:
+            tokens.append((int(m2.group(1)), m2.group(2)))
+            continue
+        # Handle OCR segments with adjacent titles/conditions, e.g.
+        # "Methane Combustion CH4" (left) or "Br- SN2 Substitution" / "2H2O Methane Combustion" (right)
+        prefer_trailing = side == "left" and idx == 0
+        edge = _extract_edge_formula(part, prefer_trailing=prefer_trailing)
+        if edge is not None:
+            tokens.append(edge)
     return tokens
 
 
@@ -86,8 +158,8 @@ def parse_equation(text: str) -> dict[str, Any] | None:
     if not left or not right:
         return None
 
-    reactant_tokens = _parse_side(left)
-    product_tokens = _parse_side(right)
+    reactant_tokens = _parse_side(left, side="left")
+    product_tokens = _parse_side(right, side="right")
     if not reactant_tokens or not product_tokens:
         return None
 
@@ -150,7 +222,7 @@ def extract_reaction_from_image(path: Path, equation_matcher=None) -> dict[str, 
 
         normalized = normalize_ocr_text(raw_text)
         parsed = parse_equation(normalized) if normalized else None
-        exact_match = bool(equation_matcher and parsed and equation_matcher(normalized, parsed))
+        exact_match = bool(equation_matcher and equation_matcher(normalized, parsed))
         rank = (2 if exact_match else 1 if parsed else 0, conf)
 
         if rank > best_rank:
@@ -168,7 +240,7 @@ def extract_reaction_from_image(path: Path, equation_matcher=None) -> dict[str, 
                 "error": None,
             }
 
-        if exact_match and conf >= 0.55:
+        if exact_match and ((parsed is not None and conf >= 0.35) or conf >= 0.50):
             break
 
     return best

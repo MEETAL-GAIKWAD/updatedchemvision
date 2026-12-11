@@ -238,7 +238,8 @@ def vision_upload_and_ocr(
         ocr = extract_reaction_from_image(
             saved_path,
             equation_matcher=lambda norm, parsed: bool(
-                match_common_reaction(norm, None, parsed) or _recover_curated_equation(norm)
+                match_common_reaction(norm, None, parsed)
+                or _recover_curated_equation(parsed["equation"] if parsed else norm)
             ),
         )
         return {

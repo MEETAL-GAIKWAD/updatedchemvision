@@ -21,40 +21,38 @@ def preprocess_image_variants(path: Path) -> list[tuple[str, Any]]:
     if bgr is None:
         return []
 
+    h, w = bgr.shape[:2]
+    max_dim = max(h, w)
+    if max_dim > 1400:
+        scale = 1400.0 / max_dim
+        bgr = cv2.resize(
+            bgr,
+            (max(1, int(w * scale)), max(1, int(h * scale))),
+            interpolation=cv2.INTER_AREA,
+        )
+        h, w = bgr.shape[:2]
+
     variants: list[tuple[str, Any]] = []
 
-    # 1. Original BGR
+    # 1. Original BGR (fastest & clearest for digital screenshots/equations)
     variants.append(("original", bgr))
 
-    # 2. Grayscale
+    # 2. Upscaled 2x for small images where subscripts (2, 3, 5, 6) are tiny
+    if max(h, w) < 700:
+        upscaled = cv2.resize(bgr, (w * 2, h * 2), interpolation=cv2.INTER_CUBIC)
+        variants.append(("upscaled_2x", upscaled))
+
+    # 3. CLAHE contrast enhancement on lightly denoised grayscale
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
-    variants.append(("grayscale", gray))
-
-    # 3. Noise removal (fast bilateral / median)
     denoised = cv2.bilateralFilter(gray, d=5, sigmaColor=50, sigmaSpace=50)
-    variants.append(("denoised", denoised))
-
-    # 4. CLAHE contrast enhancement
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
     enhanced = clahe.apply(denoised)
     variants.append(("clahe", enhanced))
 
-    # 5. Otsu binary threshold
+    # 4. Otsu binary threshold (plus inverted Otsu only for dark-background images)
     _, otsu = cv2.threshold(denoised, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    if float(gray.mean()) < 140.0:
+        variants.append(("inverted_otsu", cv2.bitwise_not(otsu)))
     variants.append(("otsu", otsu))
-
-    # 6. Inverted Otsu (for light text on dark background)
-    variants.append(("inverted_otsu", cv2.bitwise_not(otsu)))
-
-    # 7. Upscaled 2x for small images
-    h, w = gray.shape[:2]
-    if max(h, w) < 800:
-        upscaled = cv2.resize(bgr, (w * 2, h * 2), interpolation=cv2.INTER_CUBIC)
-        variants.append(("upscaled_2x", upscaled))
-
-    # 8. Morphological dilation for thin subscripts/glyphs
-    kernel = np.ones((2, 2), np.uint8)
-    dilated = cv2.dilate(otsu, kernel, iterations=1)
-    variants.append(("dilated", dilated))
 
     return variants

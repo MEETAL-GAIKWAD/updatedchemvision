@@ -116,23 +116,139 @@ def _smiles_match_curated(r_smiles: list[str], p_smiles: list[str]) -> dict[str,
 
 def _recover_curated_equation(text: str) -> dict[str, Any] | None:
     """Recover single unambiguous OCR-garbled equation against curated library."""
-    if text.count("->") != 1:
+    norm = normalize_ocr_text(text)
+    if norm.count("->") != 1:
         return None
-    compact = re.sub(r"\s+", "", text).upper()
-    ranked: list[tuple[float, dict[str, Any]]] = []
-    for reaction in COMMON_REACTIONS:
-        equation = reaction.get("equation", "")
-        if equation.count("->") != 1 or equation.count("+") != text.count("+"):
+
+    parsed = parse_equation(norm)
+    candidates = [parsed["equation"]] if parsed and parsed.get("equation") else []
+    if norm not in candidates:
+        candidates.append(norm)
+
+    for cand in candidates:
+        if cand.count("->") != 1:
             continue
-        target = re.sub(r"\s+", "", equation).upper()
-        similarity = SequenceMatcher(None, compact, target, autojunk=False).ratio()
-        ranked.append((similarity, reaction))
-    ranked.sort(key=lambda item: item[0], reverse=True)
-    if not ranked or ranked[0][0] < 0.80:
+        compact = re.sub(r"\s+", "", cand).upper()
+        ranked: list[tuple[float, dict[str, Any]]] = []
+        for reaction in COMMON_REACTIONS:
+            equation = reaction.get("equation", "")
+            if equation.count("->") != 1 or equation.count("+") != cand.count("+"):
+                continue
+            target = re.sub(r"\s+", "", equation).upper()
+            similarity = SequenceMatcher(None, compact, target, autojunk=False).ratio()
+            ranked.append((similarity, reaction))
+        ranked.sort(key=lambda item: item[0], reverse=True)
+        if not ranked or ranked[0][0] < 0.80:
+            continue
+        if len(ranked) > 1 and ranked[0][0] - ranked[1][0] < 0.06:
+            continue
+        return ranked[0][1]
+    return None
+
+
+_DIAGRAM_KEYWORD_SIGNATURES: list[tuple[str, tuple[str, ...]]] = [
+    ("rxn_med_fischer_esterification", ("carboxylic acid", "alcohol", "ester")),
+    ("rxn_med_fischer_esterification", ("acetic acid", "ethanol", "ethyl acetate")),
+    ("rxn_med_fischer_esterification", ("fischer", "esterification")),
+    ("rxn_hard_benzene_nitration", ("benzene", "nitrobenzene")),
+    ("rxn_hard_benzene_nitration", ("benzene", "nitration")),
+    ("rxn_hard_benzene_nitration", ("electrophilic aromatic substitution", "nitration")),
+    ("rxn_hard_diels_alder", ("cyclopentadiene", "maleic anhydride")),
+    ("rxn_hard_diels_alder", ("diels", "alder")),
+    ("rxn_hard_aldol_condensation", ("aldol", "condensation")),
+    ("rxn_hard_aldol_condensation", ("acetaldehyde", "crotonaldehyde")),
+    ("rxn_hard_aldol_condensation", ("ethanal", "crotonaldehyde")),
+    ("rxn_med_sn2_substitution", ("sn2", "substitution")),
+    ("rxn_med_sn2_substitution", ("bromoethane", "ethanol", "bromide")),
+    ("rxn_med_sn2_substitution", ("nucleophilic", "substitution", "bromoethane")),
+    ("rxn_easy_acid_base_neutralization", ("hydrochloric acid", "sodium hydroxide")),
+    ("rxn_easy_acid_base_neutralization", ("acid", "base", "neutralization")),
+    ("rxn_easy_methane_combustion", ("methane", "oxygen", "carbon dioxide")),
+    ("rxn_easy_methane_combustion", ("methane", "combustion")),
+    ("rxn_easy_hydrogen_combustion", ("hydrogen", "combustion")),
+    ("rxn_easy_ethene_hydrogenation", ("ethene", "hydrogen", "ethane")),
+    ("rxn_easy_ethene_hydrogenation", ("ethylene", "hydrogen", "ethane")),
+    ("rxn_easy_ethene_hydrogenation", ("ethene", "hydrogenation")),
+    ("rxn_easy_water_electrolysis", ("water", "electrolysis")),
+    ("rxn_easy_water_electrolysis", ("electrolysis", "hydrogen", "oxygen")),
+    ("rxn_med_haber_bosch", ("haber", "bosch")),
+    ("rxn_med_haber_bosch", ("nitrogen", "hydrogen", "ammonia")),
+    ("rxn_easy_h2o2_decomposition", ("hydrogen peroxide", "decomposition")),
+    ("rxn_easy_h2o2_decomposition", ("hydrogen peroxide", "water", "oxygen")),
+    ("rxn_med_ethanol_oxidation_ethanal", ("ethanol", "ethanal")),
+    ("rxn_med_ethanol_oxidation_ethanal", ("ethanol", "acetaldehyde")),
+    ("rxn_med_ethanol_full_oxidation", ("ethanol", "acetic acid")),
+    ("rxn_med_ethanol_dehydration", ("ethanol", "dehydration")),
+    ("rxn_med_ethanol_dehydration", ("ethanol", "ethene", "water")),
+    ("rxn_med_ethanol_dehydration", ("ethanol", "ethylene", "water")),
+    ("rxn_med_propene_hbr", ("propene", "bromopropane")),
+    ("rxn_med_propene_hbr", ("propene", "hydrobromination")),
+    ("rxn_easy_co_oxidation", ("carbon monoxide", "carbon dioxide")),
+]
+
+
+def _match_arrowless_formula_set(normalized_text: str) -> dict[str, Any] | None:
+    """Match curated reaction when OCR missed a drawn graphic arrow between formulas."""
+    if not normalized_text:
         return None
-    if len(ranked) > 1 and ranked[0][0] - ranked[1][0] < 0.06:
+    raw_tokens = [tok.strip(" ,;:()[]{}") for tok in re.split(r"[\s+]+", normalized_text) if tok.strip()]
+    pos_map: dict[str, int] = {}
+    for idx, tok in enumerate(raw_tokens):
+        base = re.sub(r"^\d+(?=[A-Z])", "", tok)
+        key = _canonical_formula_key(base)
+        if key and key not in pos_map:
+            pos_map[key] = idx
+
+    if len(pos_map) < 3:
         return None
-    return ranked[0][1]
+
+    candidates: list[tuple[int, int, dict[str, Any]]] = []
+    for reaction in COMMON_REACTIONS:
+        expected = parse_equation(reaction.get("equation", ""))
+        if not expected:
+            continue
+        r_keys = {_canonical_formula_key(item["formula"]) for item in expected["reactants"]}
+        p_keys = {_canonical_formula_key(item["formula"]) for item in expected["products"]}
+        all_keys = r_keys | p_keys
+        if len(all_keys) < 3 or not all_keys.issubset(pos_map):
+            continue
+        avg_r = sum(pos_map[k] for k in r_keys) / len(r_keys)
+        avg_p = sum(pos_map[k] for k in p_keys) / len(p_keys)
+        order_ok = 1 if avg_r < avg_p else 0
+        candidates.append((order_ok, len(all_keys), reaction))
+
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    if len(candidates) > 1 and (candidates[0][0], candidates[0][1]) == (candidates[1][0], candidates[1][1]):
+        return None
+    return candidates[0][2]
+
+
+def _match_diagram_keywords(ocr_text: str) -> dict[str, Any] | None:
+    """Match textbook structural diagrams or word equations from OCR text (never filename)."""
+    ocr_norm = f" {_normalize(ocr_text)} "
+    if len(ocr_norm.strip()) < 4:
+        return None
+
+    for reaction_id, required_terms in _DIAGRAM_KEYWORD_SIGNATURES:
+        if all(f" {_normalize(term)} " in ocr_norm for term in required_terms):
+            curated = CURATED_REACTIONS_BY_ID.get(reaction_id)
+            if curated is not None:
+                return curated
+
+    # Word-equation check: all reactant names + at least one non-water product name present
+    for reaction in COMMON_REACTIONS:
+        reactants = [_normalize(n) for n in (reaction.get("reactants") or []) if _normalize(n)]
+        products = [_normalize(n) for n in (reaction.get("products") or []) if _normalize(n)]
+        if not reactants or not products:
+            continue
+        if all(f" {r} " in ocr_norm for r in reactants):
+            non_water_products = [p for p in products if p != "water"]
+            target_products = non_water_products or products
+            if any(f" {p} " in ocr_norm for p in target_products):
+                return reaction
+    return None
 
 
 def match_common_reaction(
@@ -382,7 +498,9 @@ def resolve_reaction_from_image(
         path,
         equation_matcher=lambda norm_txt, parsed: bool(
             match_common_reaction(norm_txt, None, parsed)
-            or _recover_curated_equation(norm_txt)
+            or _recover_curated_equation(parsed["equation"] if parsed else norm_txt)
+            or (not parsed and _match_arrowless_formula_set(norm_txt))
+            or _match_diagram_keywords(norm_txt)
         ),
     )
     raw_text = ocr.get("raw_text", "")
@@ -417,16 +535,22 @@ def resolve_reaction_from_image(
         }
 
     # STEP 6 & 7: Curated knowledge base resolution
-    matched = match_common_reaction(
-        extracted_text=normalized_text,
-        original_filename=original_filename,
-        parsed_equation=parsed,
-    )
+    matched = None
+    if not parsed and normalized_text and "->" not in normalized_text:
+        matched = _match_arrowless_formula_set(normalized_text)
+    if matched is None:
+        matched = match_common_reaction(
+            extracted_text=normalized_text,
+            original_filename=original_filename,
+            parsed_equation=parsed,
+        )
     if matched is None and parsed:
-        recovered = _recover_curated_equation(normalized_text)
+        recovered = _recover_curated_equation(parsed["equation"]) or _recover_curated_equation(normalized_text)
         if recovered is not None:
             parsed = parse_equation(recovered["equation"])
             matched = recovered
+    if matched is None and normalized_text:
+        matched = _match_diagram_keywords(normalized_text)
 
     if matched is None:
         reason = ""

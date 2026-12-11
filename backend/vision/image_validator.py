@@ -10,8 +10,18 @@ from fastapi import HTTPException, UploadFile, status
 
 ALLOWED_CONTENT_TYPES: dict[str, str] = {
     "image/png": ".png",
+    "image/x-png": ".png",
     "image/jpeg": ".jpg",
+    "image/jpg": ".jpg",
+    "image/pjpeg": ".jpg",
     "image/webp": ".webp",
+}
+
+ALLOWED_EXTENSIONS: dict[str, str] = {
+    ".png": ".png",
+    ".jpg": ".jpg",
+    ".jpeg": ".jpg",
+    ".webp": ".webp",
 }
 
 
@@ -57,14 +67,19 @@ def validate_image_file(path: Path) -> dict[str, Any]:
 
 def validate_and_save_upload(file: UploadFile, upload_dir: Path, max_upload_mb: int = 8) -> tuple[Path, str, dict[str, Any]]:
     """Stream, size-check, save, and byte-verify an uploaded image."""
-    if file.content_type not in ALLOWED_CONTENT_TYPES:
+    content_type = (file.content_type or "").split(";")[0].strip().lower()
+    suffix = Path(file.filename or "").suffix.lower()
+    if content_type in ALLOWED_CONTENT_TYPES:
+        extension = ALLOWED_CONTENT_TYPES[content_type]
+    elif content_type in ("", "application/octet-stream") and suffix in ALLOWED_EXTENSIONS:
+        extension = ALLOWED_EXTENSIONS[suffix]
+    else:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Upload a PNG, JPG, or WEBP image.",
         )
 
     upload_dir.mkdir(parents=True, exist_ok=True)
-    extension = ALLOWED_CONTENT_TYPES[file.content_type]
     safe_name = f"{uuid4().hex}{extension}"
     destination = upload_dir / safe_name
     max_bytes = max_upload_mb * 1024 * 1024

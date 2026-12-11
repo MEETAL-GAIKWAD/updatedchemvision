@@ -266,9 +266,11 @@
   }
 
   // Image upload
+  let isUploading = false;
   async function upload(file) {
-    if (!file) return;
-    setDropzone(`Uploading ${file.name}…`, true);
+    if (!file || isUploading) return;
+    isUploading = true;
+    setDropzone(`Analyzing ${file.name}…`, true);
     try {
       const reaction = await api.uploadReaction(file);
       if (!reaction || reaction.id == null) {
@@ -278,6 +280,9 @@
       window.location.assign(`visualizer.html?id=${encodeURIComponent(reaction.id)}`);
     } catch (error) {
       setDropzone(error.message);
+    } finally {
+      isUploading = false;
+      if (input) input.value = "";
     }
   }
 
